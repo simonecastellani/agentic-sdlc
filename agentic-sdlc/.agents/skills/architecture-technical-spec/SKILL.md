@@ -57,3 +57,8 @@ Required sections:
 - Do not edit source code.
 - Do not create product acceptance criteria.
 - Do not create MR descriptions.
+
+## DDD note
+
+When the specification changes domain behavior or cross-context boundaries, run `architecture-domain-modeling` before finalizing repo task contracts.
+

@@ -48,3 +48,8 @@ Write or update:
 - Do not read secrets.
 - Do not edit files outside the worktree.
 - Do not create architecture decisions; propose an ADR need instead.
+
+## DDD/TDD note
+
+For non-trivial behavior changes, prefer `dev-domain-tdd-cycle` instead of this generic implementation skill. Use this skill for small mechanical changes or after the DDD/TDD cycle has already established tests and domain alignment.
+

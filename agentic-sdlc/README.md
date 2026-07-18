@@ -94,6 +94,7 @@ qa
 security
 platform
 reviewer
+adversarial-reviewer
 release-manager
 knowledge
 ```
@@ -140,3 +141,29 @@ git clone <gitlab-repo-url>
   ~/workspaces/my-product/repos/<repo-name> \
   ai/GL-1234/change-timeout
 ```
+
+## DDD/TDD agent loop
+
+Version 4 adds an explicit implementation loop for dev, QA, security, reviewer, and adversarial reviewer.
+
+The loop is designed for cases where one human drives multiple agents during the same spec implementation:
+
+```text
+@qa -> @dev -> @qa -> @security -> @reviewer -> @adversarial-reviewer -> human decision
+```
+
+Use:
+
+```bash
+control/bin/ai-iteration-new ~/workspaces/<product>/tasks/<task-id> first-slice
+```
+
+This creates an iteration folder with role-specific evidence files.
+
+Read:
+
+```text
+docs/ddd-tdd-agent-loop.md
+```
+
+Key principle: agents do not self-certify. Dev implements, QA validates, security reviews abuse cases, reviewer checks constructively, adversarial reviewer tries to break the reasoning, and the human decides.

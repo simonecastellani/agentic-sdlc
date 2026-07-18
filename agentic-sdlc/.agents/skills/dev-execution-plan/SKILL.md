@@ -44,3 +44,8 @@ Write or update:
 - Do not change product scope.
 - Do not change architecture decisions.
 - Do not edit code until the plan is accepted or the user explicitly asks to proceed.
+
+## DDD/TDD planning note
+
+When the task changes domain behavior, the execution plan must identify the first red-green-refactor slice and the acceptance examples to request from QA.
+

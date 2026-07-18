@@ -34,3 +34,8 @@ Write or update:
 - Do not modify source code.
 - Do not ignore failing tests.
 - Do not mark MR-ready unless validation evidence is sufficient.
+
+## Loop note
+
+In the DDD/TDD loop, this skill validates evidence after each meaningful dev slice. It must not accept tests that pass without proving the required behavior.
+

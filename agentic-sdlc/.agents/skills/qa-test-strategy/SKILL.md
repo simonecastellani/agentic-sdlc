@@ -39,3 +39,8 @@ Write or update:
 
 - Do not implement production code.
 - Do not approve release alone.
+
+## Acceptance-first note
+
+For implementation work, use `qa-acceptance-test-design` to create behavior examples before or during the first dev slice. This skill owns the broader validation strategy.
+

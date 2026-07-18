@@ -43,3 +43,29 @@ Use role-owned agents and skills. Do not let one all-powerful agent own the enti
 - No secret reads.
 - No merge/deploy by agents.
 - Explicit sync plans for GitLab.
+
+## Dev / QA / Security / Review loop
+
+Implementation work should use a virtuous loop rather than a single dev-agent pass.
+
+```text
+spec + domain model + acceptance criteria
+  -> QA acceptance examples
+  -> Dev DDD/TDD implementation slice
+  -> QA validation evidence
+  -> Security abuse-case review
+  -> Constructive review
+  -> Adversarial review
+  -> Human decision
+```
+
+The loop is artifact-driven. The same human can operate multiple agents, but each role must use only role-owned skills and write evidence to the task or iteration folder.
+
+Use adversarial review before MR preparation when:
+
+- the change touches domain rules, contracts, auth/authz, money/time/state transitions, retries, concurrency, mobile/backend compatibility, Helm/Kubernetes config, or migration behavior
+- QA evidence is weak or mostly happy-path
+- the dev agent made broad refactors
+- the spec contains ambiguous assumptions
+
+Escalate to architect when adversarial review identifies domain boundary, invariant, or cross-project contract uncertainty.

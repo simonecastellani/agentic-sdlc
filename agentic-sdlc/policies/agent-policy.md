@@ -52,3 +52,17 @@ Examples:
 - Architect produces technical spec; dev consumes it.
 - Dev produces diff and test evidence; QA/reviewer/security/platform validate it.
 - Release-manager packages MR; human approves.
+
+## Self-certification rule
+
+An implementation agent must not mark its own work ready for merge.
+
+Minimum evidence for an AI-assisted MR:
+
+- Dev change summary.
+- QA validation evidence.
+- Independent reviewer result.
+- Adversarial review result for non-trivial changes.
+- Security review for sensitive, auth, data, config, dependency, or integration changes.
+
+The same human may drive all agents, but the evidence must remain role-separated.

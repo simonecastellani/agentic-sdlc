@@ -33,3 +33,17 @@ Example:
 ```text
 TPM creates PRD -> architect creates technical spec/ADR -> dev implements -> QA/security/platform/reviewer validate -> release-manager packages MR -> knowledge updates docs.
 ```
+
+## DDD/TDD loop skills
+
+The implementation loop uses separate role-owned SOPs and shared handoff artifacts.
+
+| Role | Additional skills | Purpose |
+|---|---|---|
+| Architect | `architecture-domain-modeling` | Define bounded contexts, ubiquitous language, invariants, and context map. |
+| QA | `qa-acceptance-test-design` | Define behavior examples and validation evidence before or during implementation. |
+| Dev | `dev-domain-tdd-cycle` | Implement the smallest domain slice with red-green-refactor when feasible. |
+| Security | `security-abuse-case-review` | Review abuse cases and security failure modes. |
+| Adversarial reviewer | `review-adversarial-review` | Challenge assumptions, weak tests, hidden coupling, and false confidence. |
+
+Do not create a generic shared `implementation-loop` skill. The loop is an operating model documented in `docs/ddd-tdd-agent-loop.md`; each role still uses its own SOP.

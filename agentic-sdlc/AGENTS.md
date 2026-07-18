@@ -27,12 +27,13 @@ It does not own source implementation. Source implementation belongs to Git repo
 | Role | Owns |
 |---|---|
 | TPM | `product-*` skills, PRD, work item breakdown, sync map |
-| Architect | `architecture-*` skills, impact, ADR, technical spec |
-| Dev | `dev-*` skills, implementation in repo worktrees |
-| QA | `qa-*` skills, test strategy and validation evidence |
-| Security | `security-*` skills, security risk review |
+| Architect | `architecture-*` skills, domain model, impact, ADR, technical spec |
+| Dev | `dev-*` skills, DDD/TDD implementation in repo worktrees |
+| QA | `qa-*` skills, acceptance examples, test strategy, validation evidence |
+| Security | `security-*` skills, security risk and abuse-case review |
 | Platform | `platform-*` skills, Helm/Kubernetes/CI delivery impact |
-| Reviewer | `review-*` skills, independent review |
+| Reviewer | `review-change-review`, independent constructive review |
+| Adversarial reviewer | `review-adversarial-review`, hostile read-only review of assumptions and weak evidence |
 | Release manager | `release-*` skills, MR package, rollout, rollback, DORA |
 | Knowledge | `knowledge-*`, `codebase-knowledge-acquisition`, documentation |
 
@@ -43,3 +44,22 @@ It does not own source implementation. Source implementation belongs to Git repo
 - Do not let implementation agents work in `repos/` canonical clones; use `worktrees/`.
 - Do not merge or deploy from agent sessions.
 - Handoff by artifact: PRD -> impact/ADR/spec -> dev plan -> implementation -> validation -> MR package -> docs.
+
+## Implementation loop
+
+For non-trivial implementation work, use the DDD/TDD validation loop:
+
+```text
+QA acceptance examples
+  -> Dev red-green-refactor domain slice
+  -> QA quality gate review
+  -> Security abuse-case review
+  -> Constructive review
+  -> Adversarial review
+  -> Human decision
+```
+
+The same human may drive all agents, but each role must use its own skills and write role-specific evidence. Dev must not self-certify readiness.
+
+Read `docs/ddd-tdd-agent-loop.md` before changing this workflow.
+

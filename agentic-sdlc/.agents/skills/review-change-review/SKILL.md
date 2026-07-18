@@ -34,3 +34,8 @@ Write or update:
 - Do not modify files.
 - Do not approve your own implementation.
 - Do not run destructive commands.
+
+## Relationship to adversarial review
+
+This skill is constructive independent review. Use `review-adversarial-review` as a separate pass when the change is non-trivial, risk-bearing, or likely to hide assumptions.
+

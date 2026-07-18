@@ -79,3 +79,38 @@ make clean
 - `tasks/<task>/test-results.md` was updated when applicable.
 - Risk and rollback notes are explicit.
 - MR description is prepared by release-manager or reviewed by a human.
+
+## DDD/TDD implementation loop
+
+For implementation work, prefer this role sequence:
+
+```text
+QA acceptance examples
+  -> Dev red-green-refactor domain slice
+  -> QA quality gate review
+  -> Security abuse-case/risk review
+  -> Reviewer constructive review
+  -> Adversarial reviewer challenge
+  -> Human decision
+```
+
+The same human may drive all agents, but each agent must keep its role boundary.
+
+Additional role-owned skills:
+
+- `architecture-domain-modeling` for DDD boundaries and ubiquitous language.
+- `qa-acceptance-test-design` for acceptance examples and validation evidence.
+- `dev-domain-tdd-cycle` for red-green-refactor implementation.
+- `security-abuse-case-review` for abuse cases and sensitive failure modes.
+- `review-adversarial-review` for adversarial quality review.
+
+Use task artifacts for handoff:
+
+- `domain-model.md`
+- `acceptance-tests.md`
+- `iteration-loop.md`
+- `changes.md`
+- `test-results.md`
+- `risk.md`
+- `review.md`
+- `adversarial-review.md`

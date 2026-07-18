@@ -15,9 +15,9 @@ SAFE_SLUG="$(printf '%s' "$SLUG" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]
 SAFE_REF="$(printf '%s' "$REF" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g;s/-\+/-/g;s/^-//;s/-$//')"
 TASK_ID="$DATE-$SAFE_REF-$SAFE_SLUG"
 TASK_DIR="$WORKSPACE_DIR/tasks/$TASK_ID"
-mkdir -p "$TASK_DIR"/{inputs,outputs,logs,artifacts}
+mkdir -p "$TASK_DIR"/{inputs,outputs,logs,artifacts,iterations}
 cp -R "$CONTROL_DIR/templates/task/." "$TASK_DIR/"
-sed -i "s/{{TASK_ID}}/$TASK_ID/g" "$TASK_DIR"/*.md || true
-sed -i "s/{{ISSUE_ID}}/$REF/g" "$TASK_DIR"/*.md || true
-sed -i "s/{{TASK_SLUG}}/$SLUG/g" "$TASK_DIR"/*.md || true
+find "$TASK_DIR" -type f -name "*.md" -print0 | xargs -0 sed -i "s/{{TASK_ID}}/$TASK_ID/g" || true
+find "$TASK_DIR" -type f -name "*.md" -print0 | xargs -0 sed -i "s/{{ISSUE_ID}}/$REF/g" || true
+find "$TASK_DIR" -type f -name "*.md" -print0 | xargs -0 sed -i "s/{{TASK_SLUG}}/$SLUG/g" || true
 echo "Task created: $TASK_DIR"

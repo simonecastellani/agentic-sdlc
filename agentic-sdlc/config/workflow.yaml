@@ -1,5 +1,5 @@
-version: 2
-model: role-owned-control-plane
+version: 3
+model: role-owned-control-plane-with-ddd-tdd-loop
 
 control_plane:
   owns:
@@ -8,6 +8,7 @@ control_plane:
     - prd
     - adr
     - architecture_docs
+    - domain_models
     - cross_project_specs
     - sync_maps
     - role_skills
@@ -28,22 +29,25 @@ roles:
     outputs: [intent, idea_one_pager, prd, workitem_breakdown, sync_map]
   architect:
     skills: [architecture-*]
-    outputs: [impact_assessment, adr, technical_spec, repo_task_contracts]
+    outputs: [impact_assessment, domain_model, adr, technical_spec, repo_task_contracts]
   dev:
     skills: [dev-*]
-    outputs: [code_changes, tests, local_commits, changes_summary]
+    outputs: [code_changes, tests, local_commits, changes_summary, tdd_evidence]
   qa:
     skills: [qa-*]
-    outputs: [test_strategy, quality_gate_summary, validation_evidence]
+    outputs: [acceptance_tests, test_strategy, quality_gate_summary, validation_evidence]
   security:
     skills: [security-*]
-    outputs: [security_review, residual_risk]
+    outputs: [security_review, abuse_case_review, residual_risk]
   platform:
     skills: [platform-*]
     outputs: [delivery_impact, rollout_notes, rollback_notes]
   reviewer:
-    skills: [review-*]
+    skills: [review-change-review]
     outputs: [independent_review]
+  adversarial_reviewer:
+    skills: [review-adversarial-review]
+    outputs: [adversarial_review, challenged_assumptions, blocker_list]
   release_manager:
     skills: [release-*]
     outputs: [mr_description, dora_update]
@@ -51,9 +55,43 @@ roles:
     skills: [knowledge-*, codebase-knowledge-acquisition]
     outputs: [docs, codebase_knowledge, cross_project_map]
 
+implementation_loop:
+  name: ddd_tdd_validation_loop
+  purpose: keep dev, qa, security, reviewer, and adversarial reviewer in a role-separated feedback loop
+  same_human_can_drive_multiple_agents: true
+  sequence:
+    - role: qa
+      skill: qa-acceptance-test-design
+      output: acceptance_tests
+    - role: dev
+      skill: dev-domain-tdd-cycle
+      output: code_changes_and_tdd_evidence
+    - role: qa
+      skill: qa-quality-gate-review
+      output: validation_evidence
+    - role: security
+      skill: security-abuse-case-review
+      output: abuse_case_review
+    - role: reviewer
+      skill: review-change-review
+      output: independent_review
+    - role: adversarial_reviewer
+      skill: review-adversarial-review
+      output: adversarial_review
+    - role: human
+      decision: iterate_escalate_or_prepare_mr
+  stop_conditions:
+    - unclear_domain_invariant
+    - unexpected_contract_change
+    - weak_acceptance_evidence
+    - high_or_critical_security_risk
+    - adversarial_blocker
+    - production_access_required
+
 guards:
   implementation_requires_worktree: true
   no_production_access: true
   no_secret_reads: true
   no_agent_merge: true
   explicit_gitlab_sync: true
+  no_dev_self_certification: true

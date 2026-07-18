@@ -35,3 +35,8 @@ Write or update:
 - Do not read `.env`, private keys, kubeconfigs, or tokens.
 - Do not modify source code.
 - Do not deploy or run cluster commands.
+
+## Relationship to abuse-case review
+
+Use `security-abuse-case-review` when the task requires explicit misuse, abuse path, or threat-oriented analysis. This skill owns broader security risk review.
+
