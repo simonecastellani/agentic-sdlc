@@ -1,6 +1,8 @@
 workflow:
   intake:
     source: gitlab_issue
+    recommended_skills:
+      - gitlab-issue-intake
     required_inputs:
       - issue_id
       - objective
@@ -10,9 +12,11 @@ workflow:
   task_start:
     create_task_folder: true
     create_git_worktree: true
+    sync_shared_skills_to_repo: true
     require_preflight: true
   agent_work:
     require_plan_before_edit: true
+    use_skills_as_process_guides: true
     require_user_confirmation_for:
       - new production dependency
       - schema migration
@@ -24,23 +28,53 @@ workflow:
       - production kubectl context
       - direct push to protected branch
       - destructive filesystem commands outside workspace
+  skills_by_phase:
+    discovery:
+      - gitlab-issue-intake
+      - repo-onboarding
+      - prd-drafting
+      - cross-project-impact-analysis
+    architecture:
+      - cross-project-impact-analysis
+      - adr-authoring
+      - risk-assessment
+    implementation:
+      - repo-onboarding
+      - implementation-planning
+      - test-strategy
+      - risk-assessment
+    validation:
+      - quality-gate-review
+      - risk-assessment
+    release:
+      - merge-request-prep
+      - runbook-update
+      - dora-log-update
+    operations:
+      - risk-assessment
+      - runbook-update
+      - dora-log-update
   completion:
     require_quality_gate: true
     require_artifacts:
+      - skills.md
       - changes.md
       - test-results.md
       - risk.md
       - review.md
     optional_artifacts_by_phase:
       discovery:
-        - prd.md
-        - impact-map.md
+        - outputs/repo-onboarding-<repo>.md
+        - outputs/prd.md
+        - outputs/cross-project-impact.md
       architecture:
-        - adr.md
-        - cross-project-analysis.md
+        - outputs/adr-draft.md
+        - outputs/cross-project-impact.md
       implementation:
-        - implementation-plan.md
-        - pr-summary.md
+        - plan.md
+        - outputs/test-strategy.md
       validation:
-        - test-plan.md
-        - release-checklist.md
+        - test-results.md
+      release:
+        - outputs/merge-request-description.md
+        - outputs/runbook-update-summary.md

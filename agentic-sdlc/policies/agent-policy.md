@@ -4,6 +4,7 @@
 
 Agents may support SDLC activities across local worktrees and sandboxes only.
 They may inspect code, propose plans, modify files, run local tests, create commits, and prepare merge requests.
+They may use local skills under `.agents/skills/` as procedural guidance.
 
 ## Hard boundaries
 
@@ -25,12 +26,27 @@ For every task, the agent must:
 
 1. Restate the objective and affected repositories.
 2. Identify the SDLC phase.
-3. Produce a plan before edits.
-4. State assumptions and risks.
-5. Modify only files required for the task.
-6. Run the relevant local quality gate.
-7. Record changed files, commands run, test results, and residual risk.
-8. Prepare a merge request description, but leave merge approval to humans.
+3. Select relevant skills when the task matches a repeatable SDLC workflow.
+4. Produce a plan before edits.
+5. State assumptions and risks.
+6. Modify only files required for the task.
+7. Run the relevant local quality gate.
+8. Record changed files, commands run, test results, residual risk, and skills used.
+9. Prepare a merge request description, but leave merge approval to humans.
+
+## Skills rule
+
+Skills are not security controls.
+
+A skill can guide analysis, documentation, planning, validation, and MR preparation.
+A skill cannot override:
+
+- this policy
+- repository `AGENTS.md`
+- `.aiignore`
+- tool permissions
+- human approval requirements
+- branch protections
 
 ## Production rule
 
