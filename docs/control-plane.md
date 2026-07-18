@@ -41,6 +41,15 @@ control/
   bin/                       # orchestration scripts
 ```
 
+The source repository that generates this workspace uses these names:
+
+```text
+  skills/                    # role-owned skill definitions (deployed as .agents/skills/)
+  agents/                    # OpenCode agent definitions (deployed to control/agents/)
+  scripts/                   # orchestration scripts (deployed as bin/)
+  templates/                 # repo/task/initiative templates
+```
+
 ## Handoff flow
 
 ```text

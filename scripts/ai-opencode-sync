@@ -10,10 +10,10 @@ if [ ! -d "$REPO_DIR" ]; then
   exit 1
 fi
 CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$CONTROL_DIR/templates/repo/.opencode"
-DEST="$REPO_DIR/.opencode"
+SRC="$CONTROL_DIR/agents"
+DEST="$REPO_DIR/.opencode/agents"
 if [ ! -d "$SRC" ]; then
-  echo "OpenCode template directory not found: $SRC"
+  echo "Agent definitions directory not found: $SRC"
   exit 1
 fi
 mkdir -p "$DEST"
