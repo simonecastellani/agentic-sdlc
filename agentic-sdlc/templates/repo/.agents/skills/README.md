@@ -1,19 +1,23 @@
-# Repository-specific skills
+# Repository role-owned skills
 
-Keep repository-specific skills here only when a workflow is unique to this repository.
+This folder is synchronized from the product control plane.
 
-Prefer shared product skills from:
+Source of truth:
 
 ```text
-~/workspaces/<product>/control/.agents/skills/
+control/.agents/skills/
 ```
 
-Good candidates for repository-specific skills:
+Role ownership:
 
-- FastAPI endpoint change workflow
-- Flutter feature slice workflow
-- Go service migration workflow
-- Helm chart release workflow
-- contract test update workflow
+- TPM: `product-*`
+- Architect: `architecture-*`
+- Dev: `dev-*`
+- QA: `qa-*`
+- Security: `security-*`
+- Platform: `platform-*`
+- Reviewer: `review-*`
+- Release manager: `release-*`
+- Knowledge: `knowledge-*`, `codebase-knowledge-acquisition`
 
-Do not duplicate shared SDLC skills here unless the repository genuinely requires a different process.
+Do not mix SOPs across roles. Handoff through artifacts.

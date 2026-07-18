@@ -1,80 +1,59 @@
-workflow:
-  intake:
-    source: gitlab_issue
-    recommended_skills:
-      - gitlab-issue-intake
-    required_inputs:
-      - issue_id
-      - objective
-      - affected_repositories
-      - sdlc_phase
-      - acceptance_criteria
-  task_start:
-    create_task_folder: true
-    create_git_worktree: true
-    sync_shared_skills_to_repo: true
-    require_preflight: true
-  agent_work:
-    require_plan_before_edit: true
-    use_skills_as_process_guides: true
-    require_user_confirmation_for:
-      - new production dependency
-      - schema migration
-      - external service integration
-      - kubernetes or helm change with runtime impact
-      - security-related change
-    forbid:
-      - production credentials
-      - production kubectl context
-      - direct push to protected branch
-      - destructive filesystem commands outside workspace
-  skills_by_phase:
-    discovery:
-      - gitlab-issue-intake
-      - repo-onboarding
-      - prd-drafting
-      - cross-project-impact-analysis
-    architecture:
-      - cross-project-impact-analysis
-      - adr-authoring
-      - risk-assessment
-    implementation:
-      - repo-onboarding
-      - implementation-planning
-      - test-strategy
-      - risk-assessment
-    validation:
-      - quality-gate-review
-      - risk-assessment
-    release:
-      - merge-request-prep
-      - runbook-update
-      - dora-log-update
-    operations:
-      - risk-assessment
-      - runbook-update
-      - dora-log-update
-  completion:
-    require_quality_gate: true
-    require_artifacts:
-      - skills.md
-      - changes.md
-      - test-results.md
-      - risk.md
-      - review.md
-    optional_artifacts_by_phase:
-      discovery:
-        - outputs/repo-onboarding-<repo>.md
-        - outputs/prd.md
-        - outputs/cross-project-impact.md
-      architecture:
-        - outputs/adr-draft.md
-        - outputs/cross-project-impact.md
-      implementation:
-        - plan.md
-        - outputs/test-strategy.md
-      validation:
-        - test-results.md
-      release:
-        - outputs/merge-request-description.md
-        - outputs/runbook-update-summary.md
+version: 2
+model: role-owned-control-plane
+
+control_plane:
+  owns:
+    - knowledge_base
+    - initiatives
+    - prd
+    - adr
+    - architecture_docs
+    - cross_project_specs
+    - sync_maps
+    - role_skills
+    - repo_templates
+  gitlab_owns:
+    - operational_status
+    - epics
+    - issues
+    - tasks
+    - merge_requests
+    - ci_status
+    - discussions
+    - merge_state
+
+roles:
+  tpm:
+    skills: [product-*]
+    outputs: [intent, idea_one_pager, prd, workitem_breakdown, sync_map]
+  architect:
+    skills: [architecture-*]
+    outputs: [impact_assessment, adr, technical_spec, repo_task_contracts]
+  dev:
+    skills: [dev-*]
+    outputs: [code_changes, tests, local_commits, changes_summary]
+  qa:
+    skills: [qa-*]
+    outputs: [test_strategy, quality_gate_summary, validation_evidence]
+  security:
+    skills: [security-*]
+    outputs: [security_review, residual_risk]
+  platform:
+    skills: [platform-*]
+    outputs: [delivery_impact, rollout_notes, rollback_notes]
+  reviewer:
+    skills: [review-*]
+    outputs: [independent_review]
+  release_manager:
+    skills: [release-*]
+    outputs: [mr_description, dora_update]
+  knowledge:
+    skills: [knowledge-*, codebase-knowledge-acquisition]
+    outputs: [docs, codebase_knowledge, cross_project_map]
+
+guards:
+  implementation_requires_worktree: true
+  no_production_access: true
+  no_secret_reads: true
+  no_agent_merge: true
+  explicit_gitlab_sync: true

@@ -1,0 +1,40 @@
+local_id: ""
+title: ""
+status: draft
+control_plane_path: ""
+last_synced_at: ""
+
+gitlab:
+  group: ""
+  epic_url: ""
+  epic_id: ""
+  epic_iid: ""
+
+artifacts:
+  prd: prd.md
+  intent: intent.md
+  idea: idea-one-pager.md
+  architecture_spec: architecture/technical-spec.md
+  adr_links: []
+
+children:
+  epics: []
+  issues: []
+  tasks: []
+  merge_requests: []
+
+sync_policy:
+  control_plane_owns:
+    - intent
+    - prd
+    - architecture_docs
+    - adr
+    - cross_project_specs
+    - sync_map
+  gitlab_owns:
+    - operational_status
+    - issue_discussion
+    - mr_discussion
+    - ci_status
+    - merge_state
+  conflict_rule: "manual-review"

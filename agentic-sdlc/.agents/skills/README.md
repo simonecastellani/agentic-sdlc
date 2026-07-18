@@ -1,36 +1,35 @@
-# Shared AI SDLC skills
+# Role-owned skills
 
-These skills define reusable SDLC workflows for agents working in the product workspace.
+This directory contains shared, vendor-neutral Agent Skills for the product control plane.
 
-Use them together with:
+## Rule
 
-- `AGENTS.md` in each repository
-- `policies/agent-policy.md`
-- isolated Git worktrees
-- task folders under `tasks/`
-- local quality gates
+A skill is owned by exactly one role unless the skill explicitly says otherwise. This avoids mixing SOPs across TPM, architect, dev, QA, security, platform, reviewer, release-manager, and knowledge responsibilities.
 
-## Core skills
+## Skill ownership
 
-| Skill | Use when |
+| Role | Skill prefix |
 |---|---|
-| `gitlab-issue-intake` | turning a GitLab issue into a structured local task |
-| `repo-onboarding` | understanding an unfamiliar repository |
-| `prd-drafting` | converting a requirement into a product requirement document |
-| `cross-project-impact-analysis` | assessing impact across repositories, contracts, Helm, mobile, APIs, or pipelines |
-| `adr-authoring` | creating or updating architecture decision records |
-| `implementation-planning` | producing a safe implementation plan before code changes |
-| `test-strategy` | deciding unit, contract, security, load, and manual E2E validation |
-| `risk-assessment` | documenting technical, security, delivery, and operational risks |
-| `quality-gate-review` | interpreting local quality gate output |
-| `merge-request-prep` | preparing a GitLab merge request description and evidence |
-| `runbook-update` | updating operational documentation after a change |
-| `dora-log-update` | updating local DORA and AI-assisted delivery metrics |
+| TPM | `product-*` |
+| Architect | `architecture-*` |
+| Dev | `dev-*` |
+| QA | `qa-*` |
+| Security | `security-*` |
+| Platform | `platform-*` |
+| Reviewer | `review-*` |
+| Release manager | `release-*` |
+| Knowledge | `knowledge-*`, `codebase-knowledge-acquisition` |
 
-## Operating rules
+## Compatibility
 
-- Skills guide procedure and reasoning; they do not grant extra permissions.
-- Scripts and Makefile targets perform deterministic operations.
-- Agents must not read secrets, tokens, private keys, kubeconfigs, or production configuration.
-- Agents must not access production systems.
-- When evidence is missing, the skill output must state the gap explicitly.
+Use `.agents/skills/<name>/SKILL.md` as the source location because it is compatible with OpenCode, GitHub Copilot agent skills, and Codex-style Agent Skills.
+
+## Promotion rule
+
+Start a workflow in the owner role. Handoff by artifact, not by shared responsibility.
+
+Example:
+
+```text
+TPM creates PRD -> architect creates technical spec/ADR -> dev implements -> QA/security/platform/reviewer validate -> release-manager packages MR -> knowledge updates docs.
+```

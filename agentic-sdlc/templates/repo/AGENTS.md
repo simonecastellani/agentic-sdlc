@@ -1,135 +1,81 @@
-# AGENTS.md
+# Repository agent guidance
 
-This repository participates in the product AI SDLC workspace.
+This repository participates in an AI-assisted SDLC workspace.
 
-## Repository summary
+## Operating model
 
-- Repository name: TBD
-- Domain: TBD
-- Runtime: TBD
-- Main language: TBD
-- Service type: TBD
-- Owner team: TBD
+- The product control plane owns high-level PRD, ADR, architecture docs, cross-project specs, and work item sync maps.
+- This repository owns source code, repo-local docs, tests, CI config, and GitLab issues/MRs for repo-specific delivery.
+- Agents must work inside isolated Git worktrees for implementation.
 
-## Agent boundaries
+## Role boundaries
 
-Agents may:
+| Role | Owns | Must not do |
+|---|---|---|
+| TPM | intent, PRD, work item breakdown | code, architecture decisions |
+| Architect | impact, ADR, technical spec | product scope, implementation |
+| Dev | implementation in worktree | PRD, ADR approval, deployment |
+| QA | test strategy, quality gate evidence | production code implementation |
+| Security | security review | reading secrets, code changes |
+| Platform | Helm/Kubernetes/CI impact | deploy/install/upgrade |
+| Reviewer | independent read-only review | file changes |
+| Release manager | MR package, rollout, rollback, DORA | merge/deploy |
+| Knowledge | docs, maps, onboarding | source changes, product scope |
 
-- inspect source code and documentation
-- edit files in a task branch/worktree
-- run local build, lint, test, and security checks
-- create local commits
-- draft GitLab merge request text
+## Skills
+
+Shared skills are stored in:
+
+```text
+.agents/skills/<skill-name>/SKILL.md
+```
+
+Use skills by role prefix:
+
+- `product-*` for TPM
+- `architecture-*` for Architect
+- `dev-*` for Dev
+- `qa-*` for QA
+- `security-*` for Security
+- `platform-*` for Platform
+- `review-*` for Reviewer
+- `release-*` for Release manager
+- `knowledge-*` and `codebase-knowledge-acquisition` for Knowledge
+
+## Safety rules
 
 Agents must not:
 
-- read `.env`, `.env.*`, kubeconfigs, private keys, tokens, or secrets
-- use production Kubernetes contexts
-- push directly to protected branches
-- merge merge requests
-- add production dependencies without human approval
-- perform destructive filesystem operations outside this repository
-- bypass workspace policy, ignore rules, or guard scripts
-
-## Workspace relationship
-
-This repository should be used through the product workspace:
-
-```text
-~/workspaces/<product>/
-  control/      # shared policy, scripts, prompts, skills, repo map
-  repos/        # canonical clones
-  worktrees/    # per-task worktrees where agents operate
-  tasks/        # traceability artifacts
-```
-
-Agents should operate from a Git worktree under `worktrees/`, not from the canonical clone under `repos/`.
-
-## Shared skills
-
-Shared skills are maintained in the product control repository:
-
-```text
-~/workspaces/<product>/control/.agents/skills/
-```
-
-Use these skills when applicable:
-
-| Situation | Skill |
-|---|---|
-| starting from GitLab issue | `gitlab-issue-intake` |
-| unfamiliar repository | `repo-onboarding` |
-| unclear requirement | `prd-drafting` |
-| API, mobile, Helm, pipeline, integration, or multi-repo impact | `cross-project-impact-analysis` |
-| architecture or operational decision | `adr-authoring` |
-| before editing code | `implementation-planning` |
-| defining validation approach | `test-strategy` |
-| assessing technical/security/operational risk | `risk-assessment` |
-| after running quality gates | `quality-gate-review` |
-| preparing GitLab MR | `merge-request-prep` |
-| changing operational behavior | `runbook-update` |
-| updating delivery metrics | `dora-log-update` |
-
-Skills guide procedure. They do not override this file or the workspace policy.
+- read `.env`, `.env.*`, private keys, kubeconfigs, tokens, or secret stores
+- work outside the current worktree unless explicitly approved
+- push to protected branches
+- merge MRs
+- deploy or interact with production systems
+- run `kubectl` against clusters
+- run `helm install`, `helm upgrade`, or `helm uninstall`
+- run destructive filesystem commands outside the repo
 
 ## Standard commands
 
-Update these commands for the repository.
+Prefer repository-specific commands if defined. Otherwise standardize toward:
 
 ```bash
 make setup
 make format
 make lint
 make test
+make contract-test
 make security-check
 make run
+make clean
 ```
 
-## Quality gate
+## Definition of done for AI-assisted implementation
 
-Before completing a task, run:
-
-```bash
-make format
-make lint
-make test
-make security-check
-```
-
-If a command is not available, document why in the task `test-results.md`.
-
-## Architecture notes
-
-- Public contracts live under `docs/contracts/` when applicable.
-- Architecture docs live under `docs/architecture/`.
-- ADRs live under `docs/adr/`.
-- Operational runbooks live under `docs/runbooks/`.
-
-## Coding conventions
-
-- Keep diffs focused.
-- Prefer explicit error handling.
-- Preserve backward compatibility unless the task says otherwise.
-- Update tests when behavior changes.
-- Update docs when public behavior changes.
-- Do not mix refactoring with behavioral changes unless the task explicitly requires it.
-
-## Commit convention
-
-Use concise commits linked to the GitLab issue.
-
-Example:
-
-```text
-GL-1234: update payment timeout handling
-```
-
-## Merge request checklist
-
-- [ ] Linked GitLab issue
-- [ ] Summary of behavior change
-- [ ] Tests/checks listed
-- [ ] Risks listed
-- [ ] Rollback notes included
-- [ ] Cross-repository impact documented
-- [ ] Required skills/artifacts completed or explicitly marked not applicable
+- Approved task/spec exists.
+- Work happened in an isolated worktree.
+- Relevant tests or quality gates were run.
+- `tasks/<task>/changes.md` was updated when applicable.
+- `tasks/<task>/test-results.md` was updated when applicable.
+- Risk and rollback notes are explicit.
+- MR description is prepared by release-manager or reviewed by a human.

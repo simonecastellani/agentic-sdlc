@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO_DIR="${1:-}"
+if [ -z "$REPO_DIR" ]; then
+  echo "Usage: ai-copilot-sync <repo-dir>"
+  exit 1
+fi
+if [ ! -d "$REPO_DIR" ]; then
+  echo "Repository directory does not exist: $REPO_DIR"
+  exit 1
+fi
+CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+mkdir -p "$REPO_DIR/.github" "$REPO_DIR/.vscode"
+cp -R "$CONTROL_DIR/templates/repo/.github/." "$REPO_DIR/.github/"
+cp -R "$CONTROL_DIR/templates/repo/.vscode/." "$REPO_DIR/.vscode/"
+echo "Copilot instructions and prompts synchronized to: $REPO_DIR"

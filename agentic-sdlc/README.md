@@ -1,133 +1,142 @@
 # AI SDLC workspace starter
 
-This starter kit creates a local, team-replicable workspace for semi-autonomous AI coding agents.
-It is optimized for:
+This starter kit creates a local, versioned product control plane for AI-assisted SDLC work across multiple Git repositories.
 
-- Windows + WSL2
-- zsh
-- VS Code
-- GitLab repositories
-- Git worktrees
-- Docker / Dev Containers / Kubernetes
-- Python, Go, Flutter, Helm, Node.js, FastAPI
-- GitHub Copilot, OpenAI Codex, OpenCode, and other compatible coding agents
+## Core idea
 
-## Main idea
+Use a product-level `control/` repository as the control plane:
 
-Do not let agents work directly in your normal repo clone.
-Use a product workspace with isolated worktrees, task folders, logs, quality gates, shared instructions, and reusable SDLC skills.
+- Knowledge base
+- High-level work item management
+- PRDs
+- ADRs
+- Architecture documentation
+- Diagrams and cross-project maps
+- Agent skills and role policies
+- Repository orchestration scripts
+- Work item synchronization maps
 
-Recommended layout after bootstrap:
+Implementation happens in isolated Git worktrees under `worktrees/`. GitLab remains the operational system of record for epics, issues, tasks, MRs, CI status, and merge state.
 
-```text
-~/workspaces/<product>/
-  control/             # workspace control repository: docs, skills, prompts, policies, repo map
-  repos/               # canonical local clones, one per repo
-  worktrees/           # disposable per-task worktrees
-  tasks/               # per-task traceability folders
-  docs/                # cross-project architecture and integration knowledge
-  prompts/             # reusable prompts and SDLC artifacts
-  logs/                # session logs and command outputs
-  metrics/             # local DORA/input metrics
-  sandboxes/           # temporary experiments, never production credentials
-  tmp/                 # disposable files
-```
-
-## Included shared skills
-
-Shared skills live under:
-
-```text
-.agents/skills/<skill-name>/SKILL.md
-```
-
-Included core skills:
-
-- `gitlab-issue-intake`
-- `repo-onboarding`
-- `prd-drafting`
-- `cross-project-impact-analysis`
-- `adr-authoring`
-- `implementation-planning`
-- `test-strategy`
-- `risk-assessment`
-- `quality-gate-review`
-- `merge-request-prep`
-- `runbook-update`
-- `dora-log-update`
-
-Use skills for repeatable SDLC workflows. Use scripts for deterministic actions such as creating task folders, creating worktrees, syncing skills into repositories, running preflight checks, and running quality gates.
-
-## Quick start
+## Bootstrap
 
 ```bash
+unzip ai-sdlc-workspace-starter.zip
+cd ai-sdlc-workspace-starter
 chmod +x bootstrap.sh
 ./bootstrap.sh my-product ~/workspaces
 ```
 
-Then copy the repo template files into each repository root:
+## Workspace structure
 
-```bash
-cp -R ~/workspaces/my-product/control/templates/repo/. \
-  ~/workspaces/my-product/repos/<repo-name>/
-
-# Optional: sync shared skills into a repo when the selected agent benefits from repo-local skill discovery
-~/workspaces/my-product/control/bin/ai-skills-sync \
-  ~/workspaces/my-product/repos/<repo-name>/
+```text
+~/workspaces/my-product/
+  control/       # versioned product control plane
+  repos/         # canonical local clones
+  worktrees/     # isolated implementation worktrees
+  tasks/         # local execution evidence and logs
+  logs/
+  metrics/
+  sandboxes/
+  tmp/
 ```
 
-Create a task:
+## Control plane structure
 
-```bash
-~/workspaces/my-product/control/bin/ai-task-new GL-1234 change-payment-timeout
+```text
+control/
+  AGENTS.md
+  .agents/skills/
+  bin/
+  config/
+  docs/
+  metrics/
+  policies/
+  prompts/
+  templates/
+  workitems/
+    initiatives/
+    epics/
+    cross-repo-tasks/
 ```
 
-Create an isolated worktree for a repo:
+## Role-owned skills
+
+Skills are organized by team role to avoid SOP confusion:
+
+| Role | Skill prefix |
+|---|---|
+| TPM | `product-*` |
+| Architect | `architecture-*` |
+| Dev | `dev-*` |
+| QA | `qa-*` |
+| Security | `security-*` |
+| Platform | `platform-*` |
+| Reviewer | `review-*` |
+| Release manager | `release-*` |
+| Knowledge | `knowledge-*`, `codebase-knowledge-acquisition` |
+
+## OpenCode agents
+
+Repository templates include OpenCode agents in:
+
+```text
+.opencode/agents/
+```
+
+They map to team roles:
+
+```text
+tpm
+architect
+dev
+qa
+security
+platform
+reviewer
+release-manager
+knowledge
+```
+
+Each agent has restricted skill permissions.
+
+## GitHub Copilot and Codex
+
+The repo template includes:
+
+```text
+.github/copilot-instructions.md
+.github/prompts/*.prompt.md
+.vscode/settings.json
+.codex/README.md
+.agents/skills/*/SKILL.md
+AGENTS.md
+```
+
+Use `.agents/skills` as the shared skill location for OpenCode, Copilot, and Codex-style workflows.
+
+## First workflow
 
 ```bash
+# Create product control plane
+./bootstrap.sh my-product ~/workspaces
+
+# Create initiative before GitLab issue exists
+~/workspaces/my-product/control/bin/ai-initiative-new payment-timeout-improvement
+
+# Clone repos
+cd ~/workspaces/my-product/repos
+git clone <gitlab-repo-url>
+
+# Install repo templates, skills, OpenCode agents, and Copilot prompts
+~/workspaces/my-product/control/bin/ai-repo-template-sync \
+  ~/workspaces/my-product/repos/<repo-name>
+
+# Create repo-local execution task when ready
+~/workspaces/my-product/control/bin/ai-task-new GL-1234 change-timeout
+
+# Create isolated worktree
 ~/workspaces/my-product/control/bin/ai-worktree-new \
-  ~/workspaces/my-product/repos/payment-api \
-  ai/GL-1234/change-payment-timeout
+  ~/workspaces/my-product/repos/<repo-name> \
+  ai/GL-1234/change-timeout
 ```
-
-Run an agent only from the worktree directory, not from the repo clone or home directory:
-
-```bash
-~/workspaces/my-product/control/bin/ai-agent-guard \
-  ~/workspaces/my-product/worktrees/payment-api/ai-GL-1234-change-payment-timeout \
-  codex
-```
-
-## Recommended SDLC flow
-
-1. Start from a GitLab issue.
-2. Create a task folder with `ai-task-new`.
-3. Use `gitlab-issue-intake`.
-4. Use `cross-project-impact-analysis` when more than one repo, API, Helm chart, mobile app, pipeline, or integration flow may be affected.
-5. Use `prd-drafting` if the requirement is ambiguous.
-6. Use `adr-authoring` if an architecture or operational decision is required.
-7. Use `implementation-planning` before editing code.
-8. Create a worktree with `ai-worktree-new`.
-9. Run the agent through `ai-agent-guard`.
-10. Use `test-strategy`, then run the relevant quality gate.
-11. Use `quality-gate-review` to summarize evidence.
-12. Use `risk-assessment` before MR.
-13. Use `merge-request-prep` to prepare the GitLab MR description.
-14. Use `runbook-update` and `dora-log-update` when relevant.
-
-## Guardrails
-
-- No production systems.
-- No production credentials.
-- No direct push to protected branches.
-- No reading `.env`, tokens, kubeconfigs, cloud credentials, or password-manager exports.
-- Agent work must happen in a Git worktree or sandbox directory under the product workspace.
-- Every task must produce at least: plan, changed files summary, tests/checks executed, residual risks, and review notes.
-- Skills do not grant permissions; they only define repeatable procedures.
-
-## Team rollout
-
-Use `control/` as a Git repository and share it with the team.
-Keep repository-specific `AGENTS.md` files committed in each source repository.
-Keep shared skills committed in `control/.agents/skills/`.
-Keep personal secrets, local overrides, generated logs, and production credentials out of Git.

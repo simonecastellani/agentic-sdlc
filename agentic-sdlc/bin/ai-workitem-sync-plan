@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+INIT_DIR="${1:-}"
+if [ -z "$INIT_DIR" ]; then
+  echo "Usage: ai-workitem-sync-plan <control/workitems/initiatives/<id>>"
+  exit 1
+fi
+if [ ! -f "$INIT_DIR/sync-map.yaml" ]; then
+  echo "sync-map.yaml not found in: $INIT_DIR"
+  exit 1
+fi
+PLAN="$INIT_DIR/sync-plan.md"
+cat > "$PLAN" <<EOT
+# Sync plan
+
+Generated: $(date -Iseconds)
+
+## Review first
+
+This script does not call GitLab. Use the product-workitem-sync skill to inspect the map and propose exact glab commands.
+
+## Required checks
+
+- [ ] PRD approved
+- [ ] GitLab group/project paths confirmed
+- [ ] Epic/issue hierarchy confirmed
+- [ ] Human approval received for create/update actions
+
+## Suggested next command
+
+\`\`\`text
+@tpm use product-workitem-sync on $INIT_DIR
+\`\`\`
+EOT
+echo "$PLAN"

@@ -1,53 +1,54 @@
-# Local AI agent policy
+# Agent policy
 
 ## Scope
 
-Agents may support SDLC activities across local worktrees and sandboxes only.
-They may inspect code, propose plans, modify files, run local tests, create commits, and prepare merge requests.
-They may use local skills under `.agents/skills/` as procedural guidance.
+This policy applies to AI agents working in this workspace.
 
-## Hard boundaries
+## Allowed
+
+Agents may:
+
+- Read source code and documentation inside approved repositories/worktrees.
+- Create and update control-plane artifacts according to role ownership.
+- Modify files in isolated worktrees when acting as dev and when task scope is approved.
+- Run safe local build, lint, test, and scan commands when permitted.
+- Create local commits with approval.
+- Draft GitLab issue/MR content with approval.
+
+## Forbidden
 
 Agents must not:
 
-- access production systems
-- use production Kubernetes contexts
-- read, print, copy, summarize, or exfiltrate secrets or tokens
-- read `.env`, `.env.*`, kubeconfig files, private keys, password manager exports, or cloud credential files
-- push directly to `main`, `master`, `develop`, `release/*`, or protected branches
-- merge merge requests
-- delete files outside the active worktree
-- install new production dependencies without explicit human approval
-- run destructive commands outside the workspace
+- Read `.env`, `.env.*`, private keys, kubeconfigs, tokens, or secret stores.
+- Work outside approved workspace paths without explicit approval.
+- Touch production systems.
+- Run cluster-mutating commands.
+- Merge MRs.
+- Deploy.
+- Push to protected branches.
+- Delete files or directories outside the current repo/worktree.
 
-## Required behavior
+## Role ownership
 
-For every task, the agent must:
+Each role owns its SOP and skill prefix:
 
-1. Restate the objective and affected repositories.
-2. Identify the SDLC phase.
-3. Select relevant skills when the task matches a repeatable SDLC workflow.
-4. Produce a plan before edits.
-5. State assumptions and risks.
-6. Modify only files required for the task.
-7. Run the relevant local quality gate.
-8. Record changed files, commands run, test results, residual risk, and skills used.
-9. Prepare a merge request description, but leave merge approval to humans.
+- TPM: `product-*`
+- Architect: `architecture-*`
+- Dev: `dev-*`
+- QA: `qa-*`
+- Security: `security-*`
+- Platform: `platform-*`
+- Reviewer: `review-*`
+- Release manager: `release-*`
+- Knowledge: `knowledge-*`, `codebase-knowledge-acquisition`
 
-## Skills rule
+## Handoff rule
 
-Skills are not security controls.
+Handoff by artifact, not by shared authority.
 
-A skill can guide analysis, documentation, planning, validation, and MR preparation.
-A skill cannot override:
+Examples:
 
-- this policy
-- repository `AGENTS.md`
-- `.aiignore`
-- tool permissions
-- human approval requirements
-- branch protections
-
-## Production rule
-
-No production action is allowed from this workspace. Production access belongs to a separate, human-controlled operational process.
+- TPM produces PRD; architect consumes it.
+- Architect produces technical spec; dev consumes it.
+- Dev produces diff and test evidence; QA/reviewer/security/platform validate it.
+- Release-manager packages MR; human approves.

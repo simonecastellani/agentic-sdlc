@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO_DIR="${1:-}"
+if [ -z "$REPO_DIR" ]; then
+  echo "Usage: ai-repo-template-sync <repo-dir>"
+  exit 1
+fi
+if [ ! -d "$REPO_DIR" ]; then
+  echo "Repository directory does not exist: $REPO_DIR"
+  exit 1
+fi
+CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cp -R "$CONTROL_DIR/templates/repo/." "$REPO_DIR/"
+"$CONTROL_DIR/bin/ai-skills-sync" "$REPO_DIR"
+"$CONTROL_DIR/bin/ai-opencode-sync" "$REPO_DIR"
+"$CONTROL_DIR/bin/ai-copilot-sync" "$REPO_DIR"
+echo "Repository template synchronized: $REPO_DIR"

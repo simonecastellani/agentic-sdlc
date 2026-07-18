@@ -1,22 +1,36 @@
-# GitHub Copilot repository instructions
+# Repository instructions for GitHub Copilot
 
-Follow `AGENTS.md` first. This repository uses a controlled AI SDLC workflow.
+Use this repository with the product AI SDLC control plane.
 
-Key rules:
+## Read first
 
-- Work only on task branches or worktrees.
-- Do not read secrets, tokens, `.env` files, kubeconfigs, or private keys.
-- Do not touch production systems.
-- Before implementation, produce a short plan.
-- After implementation, summarize changed files, checks run, and residual risks.
-- Use repository commands from `AGENTS.md`.
-- When a reusable workflow is needed, read the relevant local skill under `.agents/skills/<skill-name>/SKILL.md` and follow it as a process guide.
+- `AGENTS.md`
+- `.agents/skills/README.md`
+- `docs/codebase/`, if present
+- `docs/adr/`, if present
 
-Relevant skill examples:
+## Role workflow
 
-- `repo-onboarding`, when the repository is unfamiliar
-- `implementation-planning`
-- `risk-assessment`
-- `quality-gate-review`
-- `merge-request-prep`
-- `cross-project-impact-analysis`
+Copilot does not use OpenCode agent files directly. When the user asks for a role, emulate the role boundary:
+
+- TPM: product discovery, PRD, issue breakdown, work item sync. Do not implement.
+- Architect: impact assessment, ADR, technical specs. Do not implement.
+- Dev: implement approved repo-local specs in the current worktree only.
+- QA: validation and quality gate review. Do not implement production code.
+- Security: security review. Do not read secrets or change files.
+- Platform: Helm/Kubernetes/CI/CD impact. Do not deploy.
+- Reviewer: read-only change review.
+- Release manager: MR description, rollout, rollback, DORA. Do not merge.
+- Knowledge: documentation and codebase knowledge. Do not change source code.
+
+## Skills
+
+Project skills live in `.agents/skills/<name>/SKILL.md`.
+Use only skills that match the requested role unless the user explicitly asks for a handoff.
+
+## Safety
+
+- Never read `.env`, private keys, kubeconfigs, or tokens.
+- Never work outside the current repo/worktree unless the user explicitly provides the path.
+- Never deploy or interact with production systems.
+- Never merge merge requests.

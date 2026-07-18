@@ -1,58 +1,43 @@
-# Task prompt: {{TASK_ID}}
+# Task prompt
 
-Issue: {{ISSUE_ID}}
+Task ID: {{TASK_ID}}
+Work item ref: {{ISSUE_ID}}
 Slug: {{TASK_SLUG}}
 
-## Objective
+## Role
 
-TBD
+Select exactly one owner role for the current step:
 
-## SDLC phase
+- TPM
+- Architect
+- Dev
+- QA
+- Security
+- Platform
+- Reviewer
+- Release manager
+- Knowledge
 
-TBD: discovery | architecture | implementation | validation | release | operations
+## Context
 
-## Affected repositories
+## Approved input artifacts
 
-- TBD
+- PRD:
+- ADR:
+- Technical spec:
+- GitLab issue:
+- MR:
 
-## Acceptance criteria
-
-- TBD
+## Requested outcome
 
 ## Constraints
 
-- No production access
-- No secrets or tokens
-- Use worktrees only
-- Run relevant quality gate
-- Write evidence into this task folder
+- Work only inside approved workspace paths.
+- Do not read secrets.
+- Do not deploy.
+- Do not merge.
+- Use role-owned skills only.
 
-## Suggested skills
+## Required output
 
-Select the minimum necessary skills for this task:
-
-- [ ] `gitlab-issue-intake` - when starting from a GitLab issue
-- [ ] `repo-onboarding` - when the repository is unfamiliar or under-documented
-- [ ] `prd-drafting` - when requirements are unclear
-- [ ] `cross-project-impact-analysis` - when more than one repo/system may be affected
-- [ ] `adr-authoring` - when an architecture/operational decision is needed
-- [ ] `implementation-planning` - before editing code
-- [ ] `test-strategy` - before validation
-- [ ] `risk-assessment` - before implementation and before MR
-- [ ] `quality-gate-review` - after local checks
-- [ ] `merge-request-prep` - before creating/updating MR
-- [ ] `runbook-update` - when operational behavior changes
-- [ ] `dora-log-update` - when delivery metrics should be updated
-
-## Initial prompt for agent
-
-TBD
-
-## Required outputs
-
-- `plan.md`
-- `changes.md`
-- `test-results.md`
-- `risk.md`
-- `review.md`
-- relevant files under `outputs/`
+## Validation
