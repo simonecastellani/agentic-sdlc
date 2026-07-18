@@ -1,0 +1,28 @@
+# Environment files and secrets
+.env
+.env.*
+*.key
+*.pem
+*.token
+secrets/
+credentials/
+
+# Workspace artifacts
+tmp/
+sandboxes/
+repos/
+worktrees/
+tasks/
+logs/
+metrics/dora-log.csv
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
