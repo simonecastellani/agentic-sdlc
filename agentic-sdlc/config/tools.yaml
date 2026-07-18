@@ -1,0 +1,44 @@
+tools:
+  git:
+    required: true
+  glab:
+    required: true
+    allowed_operations:
+      - issue view
+      - issue list
+      - mr create
+      - mr view
+      - mr diff
+    forbidden_operations:
+      - mr merge
+      - protected branch push
+  gh:
+    required: false
+    reason: optional, only for GitHub-hosted assets or Copilot workflows
+  docker:
+    required: true
+    mode: wsl2
+  kubectl:
+    required: true
+    allowed_contexts:
+      - local
+      - dev
+      - test
+    forbidden_context_patterns:
+      - prod
+      - production
+  helm:
+    required: true
+  agents:
+    codex:
+      mode: local
+      notes: use from worktree only
+    copilot:
+      mode: vscode
+      notes: use repository instructions and AGENTS.md
+    opencode:
+      mode: terminal
+      notes: use AGENTS.md and project opencode.json
+    axet_code:
+      mode: enterprise_adapter
+      notes: apply same local policy and ignore rules

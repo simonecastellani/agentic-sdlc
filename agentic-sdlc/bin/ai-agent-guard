@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WORKDIR="${1:-}"
+shift || true
+
+if [ -z "$WORKDIR" ] || [ "$#" -eq 0 ]; then
+  echo "Usage: ai-agent-guard <workdir-under-workspace> <agent-command> [args...]"
+  echo "Example: ai-agent-guard ~/workspaces/my-product/worktrees/api/GL-1234-c fix codex"
+  exit 1
+fi
+
+CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE_DIR="$(cd "$CONTROL_DIR/.." && pwd)"
+WORKDIR_REAL="$(cd "$WORKDIR" && pwd)"
+
+case "$WORKDIR_REAL" in
+  "$WORKSPACE_DIR"/worktrees/*|"$WORKSPACE_DIR"/sandboxes/*)
+    ;;
+  *)
+    echo "BLOCKER: agents may run only under worktrees/ or sandboxes/."
+    echo "Workspace: $WORKSPACE_DIR"
+    echo "Requested: $WORKDIR_REAL"
+    exit 2
+    ;;
+esac
+
+"$CONTROL_DIR/bin/ai-preflight" "$WORKDIR_REAL"
+
+cat "$CONTROL_DIR/policies/agent-policy.md"
+cd "$WORKDIR_REAL"
+exec "$@"

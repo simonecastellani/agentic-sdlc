@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="${1:-$(pwd)}"
+cd "$ROOT"
+
+echo "Quality gate for: $ROOT"
+
+run_if_exists() {
+  local file="$1"
+  local cmd="$2"
+  if [ -f "$file" ]; then
+    echo "+ $cmd"
+    bash -lc "$cmd"
+  fi
+}
+
+if [ -f Makefile ]; then
+  if grep -qE '^format:' Makefile; then make format; fi
+  if grep -qE '^lint:' Makefile; then make lint; fi
+  if grep -qE '^test:' Makefile; then make test; fi
+  if grep -qE '^security-check:' Makefile; then make security-check; fi
+elif [ -f Taskfile.yml ] || [ -f Taskfile.yaml ]; then
+  task format || true
+  task lint || true
+  task test
+  task security-check || true
+elif [ -f package.json ]; then
+  npm run format --if-present
+  npm run lint --if-present
+  npm test --if-present
+elif [ -f pyproject.toml ]; then
+  python -m pytest
+elif [ -f go.mod ]; then
+  go test ./...
+elif [ -f pubspec.yaml ]; then
+  flutter test
+else
+  echo "No known quality gate found. Add Makefile targets or adapt this script."
+fi

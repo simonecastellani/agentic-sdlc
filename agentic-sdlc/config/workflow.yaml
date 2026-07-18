@@ -1,0 +1,46 @@
+workflow:
+  intake:
+    source: gitlab_issue
+    required_inputs:
+      - issue_id
+      - objective
+      - affected_repositories
+      - sdlc_phase
+      - acceptance_criteria
+  task_start:
+    create_task_folder: true
+    create_git_worktree: true
+    require_preflight: true
+  agent_work:
+    require_plan_before_edit: true
+    require_user_confirmation_for:
+      - new production dependency
+      - schema migration
+      - external service integration
+      - kubernetes or helm change with runtime impact
+      - security-related change
+    forbid:
+      - production credentials
+      - production kubectl context
+      - direct push to protected branch
+      - destructive filesystem commands outside workspace
+  completion:
+    require_quality_gate: true
+    require_artifacts:
+      - changes.md
+      - test-results.md
+      - risk.md
+      - review.md
+    optional_artifacts_by_phase:
+      discovery:
+        - prd.md
+        - impact-map.md
+      architecture:
+        - adr.md
+        - cross-project-analysis.md
+      implementation:
+        - implementation-plan.md
+        - pr-summary.md
+      validation:
+        - test-plan.md
+        - release-checklist.md

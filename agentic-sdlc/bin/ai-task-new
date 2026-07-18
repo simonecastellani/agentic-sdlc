@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ISSUE="${1:-}"
+SLUG="${2:-}"
+
+if [ -z "$ISSUE" ] || [ -z "$SLUG" ]; then
+  echo "Usage: ai-task-new <issue-id> <task-slug>"
+  exit 1
+fi
+
+CONTROL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE_DIR="$(cd "$CONTROL_DIR/.." && pwd)"
+DATE="$(date +%Y-%m-%d)"
+TASK_ID="$DATE-$ISSUE-$SLUG"
+TASK_DIR="$WORKSPACE_DIR/tasks/$TASK_ID"
+
+mkdir -p "$TASK_DIR"/{inputs,outputs,logs,artifacts}
+cp -R "$CONTROL_DIR/templates/task/." "$TASK_DIR/"
+
+sed -i "s/{{TASK_ID}}/$TASK_ID/g" "$TASK_DIR"/*.md || true
+sed -i "s/{{ISSUE_ID}}/$ISSUE/g" "$TASK_DIR"/*.md || true
+sed -i "s/{{TASK_SLUG}}/$SLUG/g" "$TASK_DIR"/*.md || true
+
+echo "Task created: $TASK_DIR"

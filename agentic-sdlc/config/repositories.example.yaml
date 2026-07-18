@@ -1,0 +1,41 @@
+product: my-product
+workspace_root: ~/workspaces/my-product
+
+defaults:
+  git_provider: gitlab
+  base_branch: main
+  mr_target_branch: main
+  branch_prefix: ai
+  issue_prefix: GL
+
+domains:
+  - name: mobile
+    description: Flutter mobile applications
+    repositories:
+      - name: mobile-app
+        url: git@gitlab.example.com:group/mobile-app.git
+        type: flutter
+        quality_gate: make test
+        docs:
+          - docs/architecture/README.md
+          - AGENTS.md
+
+  - name: platform
+    description: Backend and integration microservices
+    repositories:
+      - name: api-gateway
+        url: git@gitlab.example.com:group/api-gateway.git
+        type: go
+        quality_gate: make test
+      - name: orchestration-api
+        url: git@gitlab.example.com:group/orchestration-api.git
+        type: fastapi
+        quality_gate: make test
+
+  - name: delivery
+    description: Helm charts, pipelines, platform integrations
+    repositories:
+      - name: helm-charts
+        url: git@gitlab.example.com:group/helm-charts.git
+        type: helm
+        quality_gate: make lint test
