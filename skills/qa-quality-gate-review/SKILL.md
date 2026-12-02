@@ -1,41 +1,59 @@
 ---
 name: qa-quality-gate-review
 description: QA-owned quality gate skill. Use to run or interpret local validation output, classify failures, and decide whether a change is ready for MR review. Do not use for code implementation.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: qa
-  phase: validation
+  allowed_roles: qa
+  phase: verify-decide
 ---
 
 # QA quality gate review
 
-## Owner role
+## Purpose
 
-QA.
+Run or interpret repository quality gates, classify failures, and provide independent evidence for a readiness decision.
+
+## Ownership
+
+`qa` owns QA validation evidence and its readiness recommendation.
+
+## Invocation
+
+Use after a meaningful implementation slice or before MR review.
+
+## Required inputs
+
+- Approved requirements and acceptance examples.
+- Current implementation and developer test results.
+- Repository `AGENTS.md`, build files, package scripts, or test documentation.
+
+## Preconditions
+
+Safe local quality-gate commands are identifiable. If commands cannot run, record the missing evidence rather than infer success.
 
 ## Procedure
 
-1. Identify the repository's quality gate commands from `AGENTS.md`, Makefile, Taskfile, package scripts, or docs.
-2. Run safe local commands if permitted.
-3. Capture command, result, and relevant output.
-4. Classify failures as blocking, non-blocking, flaky, environment-related, or unknown.
-5. Recommend next action.
+1. Identify authoritative quality-gate commands.
+2. Run permitted safe local commands.
+3. Capture each command, result, and relevant output.
+4. Determine whether passing tests prove the required behavior.
+5. Classify failures as blocking, non-blocking, flaky, environment-related, or unknown.
+6. Recommend the next action.
 
-## Output
+## Outputs
 
-Write or update:
+- `tasks/<task>/qa-validation.md`
 
-- `tasks/<task>/test-results.md`
-- `tasks/<task>/outputs/quality-gate-summary.md`
+## Completion criteria
+
+Executed and missing checks, failure classifications, behavior evidence, and the readiness recommendation are explicit.
 
 ## Boundaries
 
-- Do not modify source code.
-- Do not ignore failing tests.
-- Do not mark MR-ready unless validation evidence is sufficient.
+- Do not modify source code, ignore failures, or mark MR-ready without sufficient evidence.
 
-## Loop note
+## Handoffs
 
-In the DDD/TDD loop, this skill validates evidence after each meaningful dev slice. It must not accept tests that pass without proving the required behavior.
-
+Return failures to `dev`; provide completed QA evidence to `security`, `reviewer`, and `adversarial-reviewer`.

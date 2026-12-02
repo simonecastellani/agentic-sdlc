@@ -1,7 +1,7 @@
-local_id: ""
-title: ""
+local_id: "{{INITIATIVE_ID}}"
+title: "{{INITIATIVE_TITLE}}"
 status: draft
-control_plane_path: ""
+control_plane_path: "{{INITIATIVE_PATH}}"
 last_synced_at: ""
 
 gitlab:
@@ -14,7 +14,15 @@ artifacts:
   prd: prd.md
   intent: intent.md
   idea: idea-one-pager.md
-  architecture_spec: architecture/technical-spec.md
+  domain_model: domain-model.md
+  impact_assessment: impact-assessment.md
+  repo_task_contracts: repo-task-contracts.md
+  technical_spec: technical-spec.md
+  knowledge_notes: knowledge-notes.md
+  delivery_impact: delivery-impact.md
+  test_strategy: test-strategy.md
+  security_risk_review: security-risk-review.md
+  security_abuse_case_review: security-abuse-case-review.md
   adr_links: []
 
 children:

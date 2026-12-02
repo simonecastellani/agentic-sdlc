@@ -1,59 +1,65 @@
 ---
 name: security-abuse-case-review
 description: Security-owned adversarial security skill. Use to identify abuse cases, misuse paths, data leakage, auth/authz bypasses, unsafe defaults, and operational attack paths for a spec or diff. Do not use for generic code review.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: security
-  phase: validation
+  allowed_roles: security
+  phase: verify-decide
 ---
 
 # Security abuse case review
 
-## Owner role
+## Purpose
 
-Security.
+Identify threat-oriented abuse cases, misuse paths, data leakage, bypasses, unsafe defaults, and operational attack paths.
 
-Security owns threat and abuse case analysis. Reviewer owns general adversarial product/code critique.
+## Ownership
+
+`security` owns threat and abuse-case analysis; `adversarial-reviewer` owns general hostile quality critique.
+
+## Invocation
+
+Use when a PRD, spec, diff, or configuration change requires explicit misuse-path analysis.
 
 ## Required inputs
 
 - PRD, technical spec, or current diff.
 - Data classification assumptions.
-- Auth/authz model, if documented.
-- API, event, or integration contract changes.
-- Helm/Kubernetes/config changes, if relevant.
+- Documented auth/authz model.
+- Changed API, event, integration, Helm, Kubernetes, or runtime contracts.
+
+## Preconditions
+
+Assets and trust boundaries can be assessed without reading secrets or accessing production.
 
 ## Procedure
 
-1. Identify assets, trust boundaries, actors, and data sensitivity.
-2. List abuse cases and misuse paths.
-3. Check authorization, authentication, tenant isolation, input validation, output encoding, logging, and auditability.
-4. Check whether errors, retries, timeouts, and fallback paths leak or corrupt data.
-5. Check secrets and configuration exposure without reading secret files.
-6. Identify missing tests, controls, or telemetry.
+1. Identify assets, actors, trust boundaries, and data sensitivity.
+2. Enumerate abuse cases and misuse paths.
+3. Check authentication, authorization, tenant isolation, validation, encoding, logging, and auditability.
+4. Examine errors, retries, timeouts, and fallbacks for leakage or corruption.
+5. Assess secret and configuration exposure without reading secret files.
+6. Identify missing tests, controls, and telemetry.
 7. Assign severity and mitigation owner.
 
-## Output
+## Outputs
 
-Write or update:
+- `tasks/<task>/security-abuse-case-review.md`
+- `control/initiatives/<initiative-id>/security-abuse-case-review.md`, for initiative-level review.
 
-- `tasks/<task>/outputs/security-abuse-cases.md`
-- `tasks/<task>/risk.md`
-- `control/workitems/initiatives/<initiative-id>/security/security-review.md`, if initiative-level.
+Include assets, boundaries, abuse cases, severity, required controls/tests, residual risk, and required human approval.
 
-## Required sections
+## Completion criteria
 
-- Assets and trust boundaries
-- Abuse cases
-- Security findings by severity
-- Required tests or controls
-- Residual risk
-- Human approval required
+Material abuse paths have evidence, severity, mitigation ownership, required controls, and explicit residual risk.
 
 ## Boundaries
 
-- Do not read `.env`, keys, tokens, kubeconfigs, or production credentials.
-- Do not modify code.
-- Do not run production or cluster commands.
-- Do not provide exploit instructions beyond what is required for internal defensive review.
+- Do not read secrets or production credentials, modify code or other artifacts, or run production/cluster commands.
+- Do not provide exploit detail beyond internal defensive review needs.
+
+## Handoffs
+
+Send mitigations to `dev`, `architect`, or `platform`; provide findings to QA and independent reviewers.

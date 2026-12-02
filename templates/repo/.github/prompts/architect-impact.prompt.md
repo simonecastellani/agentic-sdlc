@@ -1,15 +1,33 @@
 ---
-description: Run architecture impact analysis and decide whether ADR or technical spec is needed.
+description: Assess architecture impact and identify required design decisions.
+agent: architect
+skill: architecture-impact-assessment
+intent: assess-architecture-impact
+write_mode: scoped-write
 ---
 
-Act as the architect role.
+## Inputs
 
-Read the PRD, repository map, cross-project map, existing ADRs, and repo `AGENTS.md`.
+- Approved PRD, repository maps, existing ADRs, contracts, and affected codebase evidence.
 
-Use architecture-owned skills:
+## Requested outcome
 
-1. `architecture-impact-assessment`
-2. `architecture-adr`, if the decision is significant
-3. `architecture-technical-spec`, if repo-level implementation contracts are needed
+- Identify affected boundaries, repositories, contracts, data, runtime concerns, risks, and decisions requiring escalation.
 
-Do not implement code. Mark unknowns explicitly.
+## Constraints
+
+- Act only as `architect` using `architecture-impact-assessment`.
+- Do not define product scope or implement code; mark unknowns explicitly.
+
+## Required output
+
+- Impact assessment with affected surfaces, risks, decision needs, and open questions.
+
+## Artifact destination
+
+- `control/initiatives/<initiative-id>/impact-assessment.md`
+- `control/initiatives/<initiative-id>/open-questions.md`
+
+## Validation
+
+- Trace every claimed impact to an input or repository observation and identify missing evidence.

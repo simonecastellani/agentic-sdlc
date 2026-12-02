@@ -21,8 +21,8 @@ It does not run production services or handle sensitive data directly.
 
 Security concerns relevant to this project include:
 
-- Shell script injection vulnerabilities in orchestration scripts
-- Policy bypass in agent guard scripts
+- Shell injection vulnerabilities in the orchestration CLI
+- Agent permission bypass
 - Unsafe handling of workspace paths or environment variables
 - Template files that could enable unsafe agent behavior
 
@@ -42,6 +42,7 @@ Security concerns relevant to this project include:
 
 - Do not store secrets in your control plane repository
 - Do not commit `.env` files or tokens
-- Review all agent permissions in `policies/agent-policy.md`
-- Run `ai-preflight` before starting agent work
+- Review each agent's explicit tool and path permissions before starting work
+- Give agents only the permissions required by their role
 - Use isolated worktrees for implementation, never canonical repos
+- Keep merge, deployment, and production access under human control

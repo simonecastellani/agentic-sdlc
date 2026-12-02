@@ -17,7 +17,7 @@ It is not a monorepo for source code. It is an orchestration and knowledge repos
 - Repo map and ownership
 - Work item synchronization maps
 - Agent skills and role agents
-- Templates and local automation scripts
+- Templates and local automation CLI
 
 ## Non-responsibilities
 
@@ -32,28 +32,25 @@ It is not a monorepo for source code. It is an orchestration and knowledge repos
 
 ```text
 control/
-  workitems/initiatives/     # versioned high-level initiatives
+  initiatives/               # versioned high-level initiatives
   docs/adr/                  # product-level ADRs
   docs/architecture/         # product-level architecture
   docs/knowledge/            # durable knowledge base
-  .agents/skills/            # role-owned skills
+  skills/                    # role-owned skill definitions
+  agents/                    # role definitions and explicit permissions
   templates/                 # repo/task/initiative templates
-  bin/                       # orchestration scripts
+  bin/                       # orchestration CLI
 ```
 
 The source repository that generates this workspace uses these names:
 
 ```text
-  skills/                    # role-owned skill definitions (deployed as .agents/skills/)
-  agents/                    # OpenCode agent definitions (deployed to control/agents/)
-  scripts/                   # orchestration scripts (deployed as bin/)
+  bin/                       # unified ai-sdlc command (copied to control/bin/)
+  skills/                    # role-owned skill definitions (copied to control/skills/)
+  agents/                    # OpenCode agent definitions (copied to control/agents/)
   templates/                 # repo/task/initiative templates
 ```
 
-## Handoff flow
+Prompt and policy top-level directories are not part of the simplified source layout. Agent instructions, permissions, and role-owned procedures stay with agent and skill definitions.
 
-```text
-TPM -> Architect -> Dev -> QA/Security/Platform/Reviewer -> Release manager -> Knowledge
-```
-
-Each handoff produces artifacts in the control plane or task folder.
+Each handoff produces artifacts in the control plane or task folder. See the canonical [workflow](workflow.md) for phases and role boundaries.

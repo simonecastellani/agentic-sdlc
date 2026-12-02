@@ -1,12 +1,32 @@
 ---
-description: Prepare GitLab MR description, rollout, rollback, and DORA notes.
+description: Prepare a GitLab MR description with rollout, rollback, and validation evidence.
+agent: release-manager
+skill: release-mr-preparation
+intent: prepare-merge-request
+write_mode: scoped-write
 ---
 
-Act as the release-manager role.
+## Inputs
 
-Use release-owned skills:
+- Approved task or spec, diff summary, QA and review evidence, known risks, and rollout constraints.
 
-1. `release-mr-preparation`
-2. `release-dora-update`, if timing/status data is available
+## Requested outcome
 
-Do not merge. Do not deploy. Do not hide failed validation.
+- Prepare an accurate GitLab MR package with validation, rollout, rollback, reviewer, and residual-risk context.
+
+## Constraints
+
+- Act only as `release-manager` using `release-mr-preparation`.
+- Do not merge, deploy, invent evidence, or hide failed validation.
+
+## Required output
+
+- MR description, reviewer checklist, rollout plan, rollback plan, and visible unresolved risks.
+
+## Artifact destination
+
+- `tasks/<task>/mr-description.md`
+
+## Validation
+
+- Confirm every readiness claim links to evidence and every failure or residual risk remains visible.

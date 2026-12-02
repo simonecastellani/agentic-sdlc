@@ -7,6 +7,8 @@ This repository participates in an AI-assisted SDLC workspace.
 - The product control plane owns high-level PRD, ADR, architecture docs, cross-project specs, and work item sync maps.
 - This repository owns source code, repo-local docs, tests, CI config, and GitLab issues/MRs for repo-specific delivery.
 - Agents must work inside isolated Git worktrees for implementation.
+- Work follows five phases: `Frame -> Design/Plan -> Build -> Verify/Decide -> Deliver/Learn`.
+- Build uses the canonical QA-first loop: QA acceptance design -> Dev red-green-refactor slice -> Verify/Decide.
 
 ## Role boundaries
 
@@ -76,33 +78,17 @@ make clean
 - Work happened in an isolated worktree.
 - Relevant tests or quality gates were run.
 - `tasks/<task>/changes.md` was updated when applicable.
-- `tasks/<task>/test-results.md` was updated when applicable.
+- `tasks/<task>/dev-test-results.md` was updated when applicable.
 - Risk and rollback notes are explicit.
 - MR description is prepared by release-manager or reviewed by a human.
 
-## DDD/TDD implementation loop
+## Build and verification
 
-For implementation work, prefer this role sequence:
+Build starts only after QA defines acceptance examples with `qa-acceptance-test-design`. Dev then uses `dev-domain-tdd-cycle` for the smallest approved slice and hands its evidence to Verify/Decide.
 
-```text
-QA acceptance examples
-  -> Dev red-green-refactor domain slice
-  -> QA quality gate review
-  -> Security abuse-case/risk review
-  -> Reviewer constructive review
-  -> Adversarial reviewer challenge
-  -> Human decision
-```
+Verify/Decide runs QA quality gates, security abuse-case review, platform review when affected, constructive review, adversarial review when warranted, and a human readiness decision. A failed gate returns to the earliest affected phase; Dev never self-certifies readiness.
 
-The same human may drive all agents, but each agent must keep its role boundary.
-
-Additional role-owned skills:
-
-- `architecture-domain-modeling` for DDD boundaries and ubiquitous language.
-- `qa-acceptance-test-design` for acceptance examples and validation evidence.
-- `dev-domain-tdd-cycle` for red-green-refactor implementation.
-- `security-abuse-case-review` for abuse cases and sensitive failure modes.
-- `review-adversarial-review` for adversarial quality review.
+The same human may drive all agents, but every agent must preserve its role boundary and separate evidence.
 
 Use task artifacts for handoff:
 
@@ -110,7 +96,10 @@ Use task artifacts for handoff:
 - `acceptance-tests.md`
 - `iteration-loop.md`
 - `changes.md`
-- `test-results.md`
-- `risk.md`
-- `review.md`
+- `dev-test-results.md`
+- `qa-validation.md`
+- `security-risk-review.md`
+- `security-abuse-case-review.md`
+- `platform-review.md`
+- `constructive-review.md`
 - `adversarial-review.md`

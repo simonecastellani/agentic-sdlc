@@ -1,18 +1,44 @@
-version: 3
-model: role-owned-control-plane-with-ddd-tdd-loop
+version: 4
+model: five-phase-role-owned-sdlc
+
+phases:
+  - id: frame
+    purpose: Approve the outcome, scope, success measures, and product boundary.
+    exit_gate: approved_prd
+  - id: design-plan
+    purpose: >-
+      Define impact, decisions, contracts, acceptance strategy, and executable
+      work.
+    exit_gate: approved_repo_task_contracts
+  - id: build
+    purpose: >-
+      Implement the smallest approved behavior slice in an isolated worktree.
+    exit_gate: implementation_evidence
+  - id: verify-decide
+    purpose: >-
+      Independently evaluate evidence and make a human readiness decision.
+    exit_gate: human_delivery_decision
+  - id: deliver-learn
+    purpose: >-
+      Package the MR, synchronize status, capture metrics, and preserve
+      knowledge.
+    exit_gate: delivery_record_complete
+
+cross_cutting:
+  - knowledge
+  - work_item_synchronization
+  - human_approval
+  - safety
+  - evidence_traceability
 
 control_plane:
   owns:
     - knowledge_base
     - initiatives
-    - prd
-    - adr
-    - architecture_docs
-    - domain_models
-    - cross_project_specs
-    - sync_maps
+    - product_and_architecture_artifacts
+    - synchronization_maps
     - role_skills
-    - repo_templates
+    - repository_templates
   gitlab_owns:
     - operational_status
     - epics
@@ -26,39 +52,67 @@ control_plane:
 roles:
   tpm:
     skills: [product-*]
-    outputs: [intent, idea_one_pager, prd, workitem_breakdown, sync_map]
+    outputs: [intent, prd, workitem_breakdown, sync_map]
   architect:
     skills: [architecture-*]
-    outputs: [impact_assessment, domain_model, adr, technical_spec, repo_task_contracts]
+    outputs:
+      - impact_assessment
+      - domain_model
+      - adr
+      - technical_spec
+      - repo_task_contracts
   dev:
     skills: [dev-*]
-    outputs: [code_changes, tests, local_commits, changes_summary, tdd_evidence]
+    outputs: [code_changes, tests, changes_summary, tdd_evidence]
   qa:
     skills: [qa-*]
-    outputs: [acceptance_tests, test_strategy, quality_gate_summary, validation_evidence]
+    outputs: [acceptance_tests, test_strategy, qa_validation]
   security:
     skills: [security-*]
-    outputs: [security_review, abuse_case_review, residual_risk]
+    outputs: [security_risk_review, security_abuse_case_review]
   platform:
     skills: [platform-*]
-    outputs: [delivery_impact, rollout_notes, rollback_notes]
+    outputs: [delivery_impact, platform_review]
   reviewer:
     skills: [review-change-review]
-    outputs: [independent_review]
-  adversarial_reviewer:
+    outputs: [independent_constructive_review]
+  adversarial-reviewer:
     skills: [review-adversarial-review]
-    outputs: [adversarial_review, challenged_assumptions, blocker_list]
-  release_manager:
+    outputs: [adversarial_review]
+  release-manager:
     skills: [release-*]
     outputs: [mr_description, dora_update]
   knowledge:
     skills: [knowledge-*, codebase-knowledge-acquisition]
-    outputs: [docs, codebase_knowledge, cross_project_map]
+    outputs: [documentation, codebase_knowledge, cross_project_map]
 
-implementation_loop:
-  name: ddd_tdd_validation_loop
-  purpose: keep dev, qa, security, reviewer, and adversarial reviewer in a role-separated feedback loop
-  same_human_can_drive_multiple_agents: true
+verification_gates:
+  sequence:
+    - role: qa
+      activity: quality_gate
+      required: true
+    - role: security
+      activity: abuse_case_review
+      required: true
+    - role: platform
+      activity: delivery_review
+      required_when: runtime_delivery_or_ci_impact
+    - role: reviewer
+      activity: constructive_review
+      required: true
+    - role: adversarial-reviewer
+      activity: adversarial_review
+      required_when: non_trivial_or_risk_bearing_change
+    - role: human
+      activity: readiness_decision
+      required: true
+  decisions:
+    iterate-build: build
+    escalate-design: design-plan
+    escalate-frame: frame
+    ready-for-delivery: deliver-learn
+
+build_loop:
   sequence:
     - role: qa
       skill: qa-acceptance-test-design
@@ -66,20 +120,7 @@ implementation_loop:
     - role: dev
       skill: dev-domain-tdd-cycle
       output: code_changes_and_tdd_evidence
-    - role: qa
-      skill: qa-quality-gate-review
-      output: validation_evidence
-    - role: security
-      skill: security-abuse-case-review
-      output: abuse_case_review
-    - role: reviewer
-      skill: review-change-review
-      output: independent_review
-    - role: adversarial_reviewer
-      skill: review-adversarial-review
-      output: adversarial_review
-    - role: human
-      decision: iterate_escalate_or_prepare_mr
+    - phase: verify-decide
   stop_conditions:
     - unclear_domain_invariant
     - unexpected_contract_change

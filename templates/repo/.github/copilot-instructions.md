@@ -24,17 +24,11 @@ Copilot does not use OpenCode agent files directly. When the user asks for a rol
 - Release manager: MR description, rollout, rollback, DORA. Do not merge.
 - Knowledge: documentation and codebase knowledge. Do not change source code.
 
-## DDD/TDD implementation loop
+## Workflow model
 
-When implementing a spec, prefer this sequence:
+Follow the five phases in `AGENTS.md`: `Frame -> Design/Plan -> Build -> Verify/Decide -> Deliver/Learn`.
 
-1. QA defines acceptance examples and validation evidence.
-2. Dev implements the smallest domain slice with red-green-refactor when feasible.
-3. QA validates evidence and quality gates.
-4. Security reviews risk and abuse cases.
-5. Reviewer performs constructive independent review.
-6. Adversarial reviewer challenges assumptions and weak evidence.
-7. Human decides to iterate, escalate, or prepare MR.
+For implementation, use the canonical QA-first Build -> Verify loop from `AGENTS.md`. Preserve role boundaries, separate evidence, and return failures to the earliest affected phase rather than letting Dev self-certify.
 
 ## Skills
 

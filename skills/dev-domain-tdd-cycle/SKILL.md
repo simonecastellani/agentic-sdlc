@@ -1,20 +1,27 @@
 ---
 name: dev-domain-tdd-cycle
 description: Dev-owned DDD/TDD implementation skill. Use to implement an approved repo-local spec with a red-green-refactor loop, preserving domain language, domain boundaries, and test evidence. Do not use for PRD, ADR, or independent review.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: dev
-  phase: implementation
+  allowed_roles: dev
+  phase: build
 ---
 
 # Dev domain TDD cycle
 
-## Owner role
+## Purpose
 
-Dev.
+Implement approved domain behavior through a red-green-refactor loop while preserving language, boundaries, invariants, and evidence.
 
-Dev owns implementation mechanics inside one isolated worktree. Architect owns domain boundaries. QA owns validation strategy. Reviewer and adversarial reviewer own independent critique.
+## Ownership
+
+`dev` owns implementation mechanics. `architect` owns domain boundaries, `qa` owns validation strategy, and review roles own independent critique.
+
+## Invocation
+
+Use for non-trivial domain behavior changes in one isolated worktree.
 
 ## Required inputs
 
@@ -22,55 +29,38 @@ Dev owns implementation mechanics inside one isolated worktree. Architect owns d
 - Domain model or glossary, when available.
 - Acceptance criteria and examples.
 - QA test strategy, when available.
-- Current repository `AGENTS.md`.
-- Current branch/worktree.
+- Repository `AGENTS.md` and current branch/worktree.
+
+## Preconditions
+
+Worktree and branch safety are confirmed. Stop and request `architect` input if implementation would change domain boundaries, invariants, or integration contracts.
 
 ## Procedure
 
-1. Confirm worktree and branch safety.
-2. Read the approved spec, domain model, acceptance criteria, and repository guidance.
-3. Restate the target behavior using domain language.
-4. Identify the smallest vertical slice that can be verified.
-5. Write or update the failing test first when feasible.
-6. Run the targeted test and record the expected failure.
-7. Implement the smallest code change to pass the test.
-8. Run the targeted test again.
-9. Refactor while preserving behavior and domain language.
-10. Expand tests only when the current slice is stable.
-11. Update task iteration notes with commands, results, and open risks.
-12. Stop and request architect input if the implementation requires changing domain boundaries, invariants, or integration contracts.
+1. Read the approved contract, domain model, acceptance criteria, and repository guidance.
+2. Restate target behavior using domain language and select the smallest verifiable slice.
+3. Write or update a failing test when feasible and record the expected red result.
+4. Implement the smallest change and record the green result.
+5. Refactor while preserving behavior and language.
+6. Expand tests only after the slice is stable.
+7. Check that invariants are explicit, integrations stay at boundaries, domain logic is not misplaced, and DTOs do not become the domain model accidentally.
+8. Record commands, results, refactor notes, risks, and remaining gaps.
 
-## Output
-
-Write or update:
+## Outputs
 
 - Source and test changes in the current worktree.
 - `tasks/<task>/iterations/<iteration-id>/dev-notes.md`, if an iteration folder exists.
 - `tasks/<task>/changes.md`
-- `tasks/<task>/test-results.md`
+- `tasks/<task>/dev-test-results.md`
 
-## TDD evidence to capture
+## Completion criteria
 
-- Test name or command.
-- Expected red result.
-- Green result.
-- Refactor notes.
-- Remaining gaps.
-
-## DDD checks
-
-- Names reflect the ubiquitous language.
-- Domain logic is not hidden in controllers, handlers, UI widgets, or infrastructure glue unless the repo architecture explicitly expects it.
-- Invariants are explicit and tested.
-- Cross-context integration is isolated at boundaries.
-- Data transfer objects do not become the domain model unless that is an explicit architectural choice.
+The slice has recorded red and green evidence when feasible, tests prove the behavior, domain checks pass, and remaining gaps are explicit.
 
 ## Boundaries
 
-- Do not change product scope.
-- Do not create or approve ADRs.
-- Do not weaken tests to make them pass.
-- Do not bypass failing quality gates.
-- Do not deploy.
-- Do not merge.
-- Do not read secrets.
+- Do not change product scope, create or approve ADRs, weaken tests, bypass failing gates, deploy, merge, or read secrets.
+
+## Handoffs
+
+Provide implementation evidence to `qa`; escalate boundary changes to `architect` and completed evidence to independent review roles.

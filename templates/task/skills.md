@@ -33,14 +33,16 @@ Use only role-owned skills unless a human explicitly approves a handoff.
 | Skill | Role | Output artifact | Notes |
 |---|---|---|---|
 
-## DDD/TDD loop skills
+## Five-phase implementation loop
 
-Use these when the task is in implementation:
+Use role-owned skills in this order. QA defines acceptance behavior and required evidence before Dev changes production code.
 
-- Architect: `architecture-domain-modeling`, if domain boundaries or ubiquitous language are unclear.
-- QA: `qa-acceptance-test-design` before implementation or before expanding implementation scope.
-- Dev: `dev-domain-tdd-cycle` for red-green-refactor slices.
-- QA: `qa-quality-gate-review` after each meaningful slice.
-- Security: `security-abuse-case-review` for abuse cases and sensitive failure modes.
-- Reviewer: `review-change-review` for constructive review.
-- Adversarial reviewer: `review-adversarial-review` before MR packaging.
+| Phase | Owner | Skill and outcome |
+|---|---|---|
+| 1. Acceptance | QA | `qa-acceptance-test-design`: acceptance examples and evidence requirements |
+| 2. Implementation | Dev | `dev-domain-tdd-cycle`: smallest red-green-refactor domain slice |
+| 3. Validation | QA | `qa-quality-gate-review`: independent validation and coverage gaps |
+| 4. Risk and review | Security, Platform when affected, Reviewer, Adversarial reviewer | `security-*`, `platform-*`, `review-change-review`, then `review-adversarial-review` |
+| 5. Decision and MR package | Human, then Release manager | Decide whether to iterate or escalate; use `release-*` only when approved for MR preparation |
+
+Use `architecture-domain-modeling` before phase 1 when domain boundaries or ubiquitous language are unclear. A failed phase returns to the earliest affected phase and preserves each role's evidence separately.

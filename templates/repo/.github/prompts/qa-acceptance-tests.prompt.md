@@ -1,9 +1,32 @@
-# QA acceptance test design
+---
+description: Define acceptance examples and required evidence before implementation.
+agent: qa
+skill: qa-acceptance-test-design
+intent: design-acceptance-tests
+write_mode: scoped-write
+---
 
-Act as the QA role.
+## Inputs
 
-Use the `qa-acceptance-test-design` skill.
+- Approved task or spec, domain model, acceptance criteria, and known risks.
 
-Convert the current PRD/spec/task into behavior examples, test matrix, validation evidence, and manual E2E checklist.
+## Requested outcome
 
-Do not implement production code.
+- Define behavior examples, edge cases, test coverage, and evidence needed to evaluate the change.
+
+## Constraints
+
+- Act only as `qa` using `qa-acceptance-test-design`.
+- Run before Dev implementation and do not modify production code.
+
+## Required output
+
+- Acceptance examples, test matrix, pass/fail criteria, and manual checks where needed.
+
+## Artifact destination
+
+- `tasks/<task>/acceptance-tests.md`
+
+## Validation
+
+- Map every approved behavior and material risk to observable evidence or an explicit gap.

@@ -1,43 +1,48 @@
-# Task prompt
+# Task prompt contract
 
-Task ID: {{TASK_ID}}
-Work item ref: {{ISSUE_ID}}
-Slug: {{TASK_SLUG}}
+## Agent
 
-## Role
+agent: {{AGENT}}
 
-Select exactly one owner role for the current step:
+## Skill
 
-- TPM
-- Architect
-- Dev
-- QA
-- Security
-- Platform
-- Reviewer
-- Release manager
-- Knowledge
+skill: {{SKILL}}
 
-## Context
+## Intent
 
-## Approved input artifacts
+intent: {{INTENT}}
 
-- PRD:
-- ADR:
-- Technical spec:
-- GitLab issue:
-- MR:
+## Task
+
+task: {{TASK_ID}} - {{TASK_TITLE}}
+
+## Repository/worktree
+
+repository/worktree: {{WORKTREE_PATH}}
+
+## Write mode
+
+write_mode: {{WRITE_MODE}}
 
 ## Requested outcome
 
+requested outcome: {{REQUESTED_OUTCOME}}
+
+## Approved inputs
+
+- Work item: {{ISSUE_ID}}
+- PRD:
+- ADR:
+- Technical spec:
+- MR:
+
 ## Constraints
 
-- Work only inside approved workspace paths.
-- Do not read secrets.
-- Do not deploy.
-- Do not merge.
-- Use role-owned skills only.
+- Work only inside the approved repository/worktree.
+- Do not read secrets, deploy, or merge.
+- Use only the named skill and role-owned capabilities.
 
-## Required output
+## Validation and evidence
 
-## Validation
+- Required checks:
+- Required output artifacts:

@@ -7,16 +7,21 @@ on:
     branches: [main, integration]
 
 jobs:
-  lint-scripts:
+  lint-shell:
     name: ShellCheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install --yes shellcheck
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@master
-        with:
-          scandir: './scripts'
-          format: tty
+        shell: bash
+        run: |
+          mapfile -d '' shell_files < <(
+            find bin tests skills -type f \
+              \( -name '*.sh' -o -path 'bin/ai-sdlc' \) -print0
+          )
+          shellcheck "${shell_files[@]}"
 
   lint-yaml:
     name: YAML Lint

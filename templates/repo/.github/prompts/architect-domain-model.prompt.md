@@ -1,9 +1,33 @@
-# Architect domain modeling
+---
+description: Model domain boundaries, language, invariants, and integration contracts.
+agent: architect
+skill: architecture-domain-modeling
+intent: model-domain
+write_mode: scoped-write
+---
 
-Act as the Architect role.
+## Inputs
 
-Use the `architecture-domain-modeling` skill.
+- Approved PRD or spec, impact assessment, existing domain docs, and codebase evidence.
 
-Given the PRD/spec/current codebase, identify bounded contexts, ubiquitous language, aggregates, invariants, domain events, integration contracts, and repository ownership boundaries.
+## Requested outcome
 
-Do not implement code.
+- Define bounded contexts, ubiquitous language, aggregates, invariants, domain events, integrations, and ownership boundaries.
+
+## Constraints
+
+- Act only as `architect` using `architecture-domain-modeling`.
+- Do not change product scope or implement code.
+
+## Required output
+
+- Evidence-backed domain model and repository task contracts where boundaries require them.
+
+## Artifact destination
+
+- `control/initiatives/<initiative-id>/domain-model.md`
+- `control/initiatives/<initiative-id>/repo-task-contracts.md`
+
+## Validation
+
+- Check terminology consistency, invariant ownership, context boundaries, and unresolved ambiguity.

@@ -1,58 +1,65 @@
 ---
 name: qa-acceptance-test-design
 description: QA-owned acceptance test design skill. Use before or during implementation to turn PRD/spec/domain rules into executable or near-executable acceptance examples, test matrix, and manual E2E checklist. Do not use to implement production code.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: qa
-  phase: validation
+  allowed_roles: qa
+  phase: design-plan
 ---
 
 # QA acceptance test design
 
-## Owner role
+## Purpose
 
-QA.
+Turn requirements and domain rules into acceptance examples, a test matrix, coverage gaps, and manual E2E checks.
 
-QA owns validation intent and evidence. Dev may implement tests, but QA defines expected behavior and coverage gaps.
+## Ownership
+
+`qa` owns validation intent and evidence; `dev` may implement tests but does not redefine expected behavior.
+
+## Invocation
+
+Use before or during implementation when acceptance behavior and required evidence need definition.
 
 ## Required inputs
 
-- PRD or repo-local task.
+- PRD or repo task.
 - Domain model, glossary, or acceptance criteria.
 - Architecture impact assessment.
-- Existing test layout and quality gate commands.
+- Existing test layout and quality-gate commands.
+
+## Preconditions
+
+Requirements are stable enough to express examples; ambiguities will be recorded as open questions.
 
 ## Procedure
 
-1. Convert requirements into behavior examples using domain language.
-2. Separate happy path, edge cases, negative cases, authorization/data cases, and integration cases.
-3. Mark which examples should be unit, contract, integration, load, security, or manual E2E.
-4. Identify existing tests that already cover the behavior.
-5. Identify missing tests and whether they must be added before implementation.
-6. Define validation evidence required before MR.
-7. Update iteration notes if this is part of a dev/qa loop.
+1. Express requirements as behavior examples using domain language.
+2. Separate happy, edge, negative, authorization/data, and integration cases.
+3. Classify unit, contract, integration, load, security, and manual E2E coverage.
+4. Identify existing and missing tests.
+5. Decide which tests are required before implementation.
+6. Define MR validation evidence.
+7. Update iteration evidence when participating in a dev/QA loop.
 
-## Output
-
-Write or update:
+## Outputs
 
 - `tasks/<task>/acceptance-tests.md`
 - `tasks/<task>/iterations/<iteration-id>/qa-evidence.md`, if an iteration folder exists.
-- `control/workitems/initiatives/<initiative-id>/qa/test-strategy.md`, for high-level initiatives.
+- `control/initiatives/<initiative-id>/test-strategy.md`, for initiative-level design.
 
-## Required sections
+Include behavior examples, test matrix, existing and missing coverage, manual E2E checklist, required MR evidence, and open questions.
 
-- Behavior examples
-- Test matrix
-- Existing coverage
-- Missing coverage
-- Manual E2E checklist
-- Validation evidence required for MR
-- Open questions
+## Completion criteria
+
+Expected behavior, negative cases, coverage ownership, missing tests, and required evidence are explicit.
 
 ## Boundaries
 
-- Do not implement production code.
-- Do not approve your own implementation.
-- Do not mark validation complete without evidence.
+- Do not implement production code, approve your own implementation, or mark validation complete without evidence.
+
+## Handoffs
+
+Provide examples and gaps to `dev`; provide the evidence contract to `qa-quality-gate-review`.

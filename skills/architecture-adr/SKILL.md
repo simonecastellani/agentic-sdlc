@@ -1,31 +1,27 @@
 ---
 name: architecture-adr
 description: Architect-owned ADR skill. Use to propose, write, update, supersede, or validate Architecture Decision Records. ADRs must include context, decision, alternatives, consequences, implementation notes, verification criteria, and links to affected repositories.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: architect
-  phase: architecture
+  allowed_roles: architect
+  phase: design-plan
 ---
 
 # Architecture ADR
 
-## Owner role
+## Purpose
 
-Architect.
+Record consequential architecture decisions, alternatives, consequences, implementation notes, and verification criteria.
 
-This skill creates decision records, not product requirements and not code changes. It is adapted for agentic SDLC by requiring implementation and verification details once the decision is approved.
+## Ownership
 
-## When to write an ADR
+`architect` owns ADR authorship; a human approves the decision.
 
-Write or update an ADR when a decision:
+## Invocation
 
-- Changes how the system is built, integrated, deployed, secured, or operated.
-- Is hard to reverse.
-- Affects multiple teams, repositories, or future agents.
-- Has real alternatives that should be recorded.
-
-Do not write an ADR for routine implementation inside an established pattern.
+Use when a decision changes build, integration, delivery, security, or operations; is hard to reverse; affects multiple teams or repositories; or has meaningful alternatives. Do not use for routine implementation within an established pattern.
 
 ## Required inputs
 
@@ -34,31 +30,33 @@ Do not write an ADR for routine implementation inside an established pattern.
 - Existing ADR index.
 - Affected repositories and contracts.
 
+## Preconditions
+
+The decision and its alternatives are material enough to preserve; existing ADRs have been checked for overlap.
+
 ## Procedure
 
 1. Scan existing ADRs and architecture docs.
 2. Capture intent and decision drivers.
-3. List options considered.
-4. Draft the ADR using the selected template.
-5. Add agent-ready implementation notes and verification criteria.
+3. Document options considered, including rejected options.
+4. Use `assets/templates/simple-adr.md` for straightforward choices or `assets/templates/madr-style-adr.md` when richer drivers and roles matter.
+5. Add implementation notes and verification criteria.
 6. Validate with `references/adr-review-checklist.md`.
-7. Mark status as proposed until human approval.
+7. Keep status proposed until human approval.
 
-## Output
+## Outputs
 
-Write or update:
+- `control/docs/adr/NNNN-title.md` for product-level decisions, or `<repo>/docs/adr/NNNN-title.md` for repo-local decisions.
+- Updated ADR index, if present.
 
-- `control/docs/adr/NNNN-title.md`, for product-level decisions.
-- Or `<repo>/docs/adr/NNNN-title.md`, for repo-local decisions.
-- Update ADR index if present.
+## Completion criteria
 
-## Template selection
-
-- Use `assets/templates/simple-adr.md` for straightforward choices.
-- Use `assets/templates/madr-style-adr.md` when options, drivers, or stakeholder roles matter.
+Context, drivers, decision, alternatives, consequences, implementation guidance, verification, and approval status are explicit.
 
 ## Boundaries
 
-- Do not approve your own ADR.
-- Do not implement before approval.
-- Do not bury rejected options.
+- Do not approve your own ADR, implement before approval, or hide rejected options.
+
+## Handoffs
+
+After human approval, provide the ADR to `architecture-technical-spec`, `dev`, and relevant validation roles.

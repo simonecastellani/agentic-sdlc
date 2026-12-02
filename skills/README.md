@@ -4,7 +4,7 @@ This directory contains shared, vendor-neutral Agent Skills for the product cont
 
 ## Rule
 
-A skill is owned by exactly one role unless the skill explicitly says otherwise. This avoids mixing SOPs across TPM, architect, dev, QA, security, platform, reviewer, release-manager, and knowledge responsibilities.
+A skill is owned by exactly one role unless the skill explicitly says otherwise. This avoids mixing SOPs across TPM, architect, dev, QA, security, platform, reviewer, adversarial-reviewer, release-manager, and knowledge responsibilities.
 
 ## Skill ownership
 
@@ -16,13 +16,14 @@ A skill is owned by exactly one role unless the skill explicitly says otherwise.
 | QA | `qa-*` |
 | Security | `security-*` |
 | Platform | `platform-*` |
-| Reviewer | `review-*` |
+| Reviewer | `review-change-review` |
+| Adversarial reviewer | `review-adversarial-review` |
 | Release manager | `release-*` |
 | Knowledge | `knowledge-*`, `codebase-knowledge-acquisition` |
 
 ## Compatibility
 
-Use `.agents/skills/<name>/SKILL.md` as the source location because it is compatible with OpenCode, GitHub Copilot agent skills, and Codex-style Agent Skills.
+The canonical source is `skills/<name>/SKILL.md`. `ai-sdlc repo sync` installs those skills into a repository's `.agents/skills/` compatibility path.
 
 ## Promotion rule
 
@@ -31,7 +32,7 @@ Start a workflow in the owner role. Handoff by artifact, not by shared responsib
 Example:
 
 ```text
-TPM creates PRD -> architect creates technical spec/ADR -> dev implements -> QA/security/platform/reviewer validate -> release-manager packages MR -> knowledge updates docs.
+Frame -> Design & Plan -> Build -> Verify & Decide -> Deliver & Learn
 ```
 
 ## DDD/TDD loop skills
@@ -46,4 +47,4 @@ The implementation loop uses separate role-owned SOPs and shared handoff artifac
 | Security | `security-abuse-case-review` | Review abuse cases and security failure modes. |
 | Adversarial reviewer | `review-adversarial-review` | Challenge assumptions, weak tests, hidden coupling, and false confidence. |
 
-Do not create a generic shared `implementation-loop` skill. The loop is an operating model documented in `docs/ddd-tdd-agent-loop.md`; each role still uses its own SOP.
+Do not create a generic shared implementation-loop skill. The loop is part of the canonical workflow in `docs/workflow.md`; each role still uses its own SOP.

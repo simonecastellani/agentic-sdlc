@@ -10,8 +10,8 @@ The control plane owns:
 - High-level work item management
 - Initiatives, PRDs, ADRs, architecture docs, specs, diagrams
 - Cross-project maps and relationships
-- Agent skills, role policies, and repo templates
-- Orchestration scripts for repositories and worktrees
+- Agent skills, explicit role permissions, and repo templates
+- Orchestration CLI for repositories and worktrees
 - Synchronization maps between control-plane artifacts and GitLab work items
 
 It does not own source implementation. Source implementation belongs to Git repositories under `repos/` and isolated worktrees under `worktrees/`.
@@ -43,23 +43,17 @@ It does not own source implementation. Source implementation belongs to Git repo
 - Do not run agents against production systems.
 - Do not let implementation agents work in `repos/` canonical clones; use `worktrees/`.
 - Do not merge or deploy from agent sessions.
-- Handoff by artifact: PRD -> impact/ADR/spec -> dev plan -> implementation -> validation -> MR package -> docs.
+- Use explicit agent permissions and preserve worktree isolation; do not rely on a preflight wrapper for safety.
+- Handoff by artifact across the five workflow phases.
 
-## Implementation loop
+## Workflow
 
-For non-trivial implementation work, use the DDD/TDD validation loop:
+Use the five-phase workflow:
 
 ```text
-QA acceptance examples
-  -> Dev red-green-refactor domain slice
-  -> QA quality gate review
-  -> Security abuse-case review
-  -> Constructive review
-  -> Adversarial review
-  -> Human decision
+Frame -> Design & Plan -> Build -> Verify & Decide -> Deliver & Learn
 ```
 
-The same human may drive all agents, but each role must use its own skills and write role-specific evidence. Dev must not self-certify readiness.
+Knowledge and synchronization are cross-cutting. Verification must remain role-separated, Dev must not self-certify readiness, and a human makes iteration and release decisions.
 
-Read `docs/ddd-tdd-agent-loop.md` before changing this workflow.
-
+`docs/workflow.md` is the canonical workflow. Read it before changing workflow behavior; do not duplicate its normative detail elsewhere.

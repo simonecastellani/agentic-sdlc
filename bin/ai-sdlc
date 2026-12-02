@@ -1,0 +1,275 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONTROL_DIR="$(cd "$BIN_DIR/.." && pwd)"
+VERSION="$(tr -d '[:space:]' < "$CONTROL_DIR/VERSION")"
+
+usage() {
+  cat <<'EOF'
+Usage: ai-sdlc <command> [arguments]
+
+Commands:
+  workspace init <product> [base-dir] [--dry-run]
+  repo sync <repo-dir> [--force]
+  new initiative <title>
+  new task <work-item-ref> <title>
+  new iteration <task-dir> [title]
+  worktree new <repo-dir> <branch> [base-branch]
+  validate [repo-dir] [-- command...]
+  check
+
+Options:
+  --help      Show this help
+  --version   Show the framework version
+EOF
+}
+
+fail() {
+  printf 'error: %s\n' "$*" >&2
+  exit 1
+}
+
+slugify() {
+  local value="$1"
+  local slug
+  slug="$(printf '%s' "$value" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g;s/-\+/-/g;s/^-//;s/-$//')"
+  [ -n "$slug" ] || fail "value does not contain a usable name: $value"
+  printf '%s' "$slug"
+}
+
+require_dir() {
+  [ -d "$1" ] || fail "directory does not exist: $1"
+}
+
+render_markdown() {
+  local root="$1"
+  TASK_ID="${TASK_ID:-}" ISSUE_ID="${ISSUE_ID:-}" TASK_TITLE="${TASK_TITLE:-}" \
+    find "$root" -type f -name '*.md' -exec perl -pi -e \
+      's/\{\{TASK_ID\}\}/$ENV{TASK_ID}/g; s/\{\{ISSUE_ID\}\}/$ENV{ISSUE_ID}/g; s/\{\{TASK_(?:TITLE|SLUG)\}\}/$ENV{TASK_TITLE}/g' {} +
+}
+
+copy_tree() {
+  local source="$1"
+  local destination="$2"
+  local force="$3"
+  local relative target
+
+  mkdir -p "$destination"
+  while IFS= read -r -d '' source_file; do
+    relative="${source_file#"$source"/}"
+    target="$destination/$relative"
+    if [ -f "$target" ] && ! cmp -s "$source_file" "$target" && [ "$force" != true ]; then
+      fail "sync would overwrite $target; inspect it or rerun with --force"
+    fi
+  done < <(find "$source" -type f -print0)
+  cp -R "$source/." "$destination/"
+}
+
+workspace_init() {
+  local product="${1:-}"
+  local base_dir="${2:-$HOME/workspaces}"
+  local dry_run=false
+  [ -n "$product" ] || fail "usage: ai-sdlc workspace init <product> [base-dir] [--dry-run]"
+  if [ "${2:-}" = "--dry-run" ]; then
+    base_dir="$HOME/workspaces"
+    dry_run=true
+  elif [ "${3:-}" = "--dry-run" ]; then
+    dry_run=true
+  fi
+
+  local workspace
+  workspace="$base_dir/$(slugify "$product")"
+  local control="$workspace/control"
+  [ ! -e "$workspace" ] || fail "workspace already exists: $workspace"
+  if [ "$dry_run" = true ]; then
+    printf 'Would create workspace: %s\n' "$workspace"
+    printf 'Would install control plane: %s\n' "$control"
+    return
+  fi
+
+  mkdir -p "$workspace"/{repos,worktrees,tasks,metrics} "$control"/{bin,initiatives}
+  cp "$CONTROL_DIR/bin/ai-sdlc" "$control/bin/ai-sdlc"
+  cp "$CONTROL_DIR/VERSION" "$control/VERSION"
+  cp "$CONTROL_DIR/README.md" "$CONTROL_DIR/AGENTS.md" "$control/"
+  cp -R "$CONTROL_DIR/config" "$CONTROL_DIR/docs" "$CONTROL_DIR/templates" \
+    "$CONTROL_DIR/skills" "$CONTROL_DIR/agents" "$control/"
+  chmod +x "$control/bin/ai-sdlc"
+
+  cat > "$workspace/README.md" <<EOF
+# $product AI SDLC workspace
+
+- Control plane: \`control/\`
+- Canonical repositories: \`repos/\`
+- Implementation worktrees: \`worktrees/\`
+- Task evidence: \`tasks/\`
+
+Run \`control/bin/ai-sdlc --help\` for framework commands.
+EOF
+  printf 'Workspace created: %s\n' "$workspace"
+}
+
+repo_sync() {
+  local repo="${1:-}"
+  local force=false
+  [ -n "$repo" ] || fail "usage: ai-sdlc repo sync <repo-dir> [--force]"
+  [ "${2:-}" != "--force" ] || force=true
+  require_dir "$repo"
+  [ -d "$repo/.git" ] || fail "not a Git repository: $repo"
+
+  copy_tree "$CONTROL_DIR/templates/repo" "$repo" "$force"
+  copy_tree "$CONTROL_DIR/skills" "$repo/.agents/skills" "$force"
+  copy_tree "$CONTROL_DIR/agents" "$repo/.opencode/agents" "$force"
+  printf 'Repository synchronized: %s\n' "$repo"
+}
+
+new_initiative() {
+  local title="${1:-}"
+  [ -n "$title" ] || fail "usage: ai-sdlc new initiative <title>"
+  local id
+  id="$(date +%Y-%m-%d)-$(slugify "$title")"
+  local destination="$CONTROL_DIR/initiatives/$id"
+  [ ! -e "$destination" ] || fail "initiative already exists: $destination"
+  mkdir -p "$destination"
+  cp -R "$CONTROL_DIR/templates/initiative/." "$destination/"
+  INIT_ID="$id" INIT_TITLE="$title" INIT_PATH="initiatives/$id" perl -pi -e \
+    's/\{\{INITIATIVE_ID\}\}/$ENV{INIT_ID}/g; s/\{\{INITIATIVE_TITLE\}\}/$ENV{INIT_TITLE}/g; s/\{\{INITIATIVE_PATH\}\}/$ENV{INIT_PATH}/g' \
+    "$destination/sync-map.yaml"
+  printf 'Initiative created: %s\n' "$destination"
+}
+
+new_task() {
+  local reference="${1:-}"
+  local title="${2:-}"
+  [ -n "$reference" ] && [ -n "$title" ] || fail "usage: ai-sdlc new task <work-item-ref> <title>"
+  local id workspace
+  id="$(date +%Y-%m-%d)-$(slugify "$reference")-$(slugify "$title")"
+  workspace="$(cd "$CONTROL_DIR/.." && pwd)"
+  local destination="$workspace/tasks/$id"
+  [ ! -e "$destination" ] || fail "task already exists: $destination"
+  mkdir -p "$destination/iterations"
+  cp -R "$CONTROL_DIR/templates/task/." "$destination/"
+  rm -rf "$destination/iteration"
+  TASK_ID="$id" ISSUE_ID="$reference" TASK_TITLE="$title" render_markdown "$destination"
+  printf 'Task created: %s\n' "$destination"
+}
+
+new_iteration() {
+  local task_dir="${1:-}"
+  local title="${2:-}"
+  [ -n "$task_dir" ] || fail "usage: ai-sdlc new iteration <task-dir> [title]"
+  require_dir "$task_dir"
+  [ -n "$title" ] || title="iteration"
+  local template="$CONTROL_DIR/templates/task/iteration"
+  require_dir "$template"
+  mkdir -p "$task_dir/iterations"
+  local max=0 name number path
+  for path in "$task_dir"/iterations/[0-9][0-9]-*; do
+    [ -d "$path" ] || continue
+    name="$(basename "$path")"
+    number="${name%%-*}"
+    number=$((10#$number))
+    [ "$number" -le "$max" ] || max="$number"
+  done
+  local destination
+  destination="$(printf '%s/iterations/%02d-%s' "$task_dir" "$((max + 1))" "$(slugify "$title")")"
+  [ ! -e "$destination" ] || fail "iteration already exists: $destination"
+  mkdir -p "$destination"
+  cp -R "$template/." "$destination/"
+  printf 'Iteration created: %s\n' "$destination"
+}
+
+worktree_new() {
+  local repo="${1:-}"
+  local branch="${2:-}"
+  local base="${3:-main}"
+  [ -n "$repo" ] && [ -n "$branch" ] || fail "usage: ai-sdlc worktree new <repo-dir> <branch> [base-branch]"
+  [ -d "$repo/.git" ] || fail "not a canonical Git repository: $repo"
+  case "$branch" in main|master|develop|development) fail "refusing protected branch: $branch" ;; esac
+
+  local workspace
+  workspace="$(cd "$CONTROL_DIR/.." && pwd)"
+  local canonical_repo canonical_repos
+  canonical_repo="$(realpath "$repo")"
+  canonical_repos="$(realpath "$workspace/repos")"
+  case "$canonical_repo/" in "$canonical_repos"/*/) ;; *) fail "repository must be under $canonical_repos" ;; esac
+
+  local destination
+  destination="$workspace/worktrees/$(basename "$repo")/$(printf '%s' "$branch" | tr '/ ' '--')"
+  [ ! -e "$destination" ] || fail "worktree already exists: $destination"
+  mkdir -p "$(dirname "$destination")"
+  git -C "$repo" fetch --all --prune
+  git -C "$repo" worktree add -b "$branch" "$destination" "origin/$base"
+  printf 'Worktree created: %s\n' "$destination"
+}
+
+validate_repo() {
+  local root="${1:-$(pwd)}"
+  shift || true
+  require_dir "$root"
+  if [ "${1:-}" = "--" ]; then
+    shift
+    [ "$#" -gt 0 ] || fail "expected a command after --"
+    (cd "$root" && "$@")
+  elif [ -f "$root/Makefile" ]; then
+    (cd "$root" && make test)
+  elif [ -f "$root/Taskfile.yml" ] || [ -f "$root/Taskfile.yaml" ]; then
+    (cd "$root" && task test)
+  elif [ -f "$root/package.json" ]; then
+    (cd "$root" && npm test)
+  elif [ -f "$root/pyproject.toml" ]; then
+    (cd "$root" && python -m pytest)
+  elif [ -f "$root/go.mod" ]; then
+    (cd "$root" && go test ./...)
+  elif [ -f "$root/pubspec.yaml" ]; then
+    (cd "$root" && flutter test)
+  else
+    fail "no quality gate found; pass an explicit command after --"
+  fi
+}
+
+check_framework() {
+  local required
+  for required in config/workflow.yaml agents skills templates docs; do
+    [ -e "$CONTROL_DIR/$required" ] || fail "missing framework component: $required"
+  done
+  [ ! -d "$CONTROL_DIR/scripts" ] || fail "legacy scripts directory still exists"
+  [ ! -d "$CONTROL_DIR/prompts" ] || fail "legacy prompts directory still exists"
+  printf 'Framework structure is consistent.\n'
+}
+
+case "${1:-}" in
+  --help|-h) usage ;;
+  --version) printf 'agentic-sdlc %s\n' "$VERSION" ;;
+  workspace)
+    [ "${2:-}" = init ] || fail "usage: ai-sdlc workspace init ..."
+    shift 2
+    workspace_init "$@"
+    ;;
+  repo)
+    [ "${2:-}" = sync ] || fail "usage: ai-sdlc repo sync ..."
+    shift 2
+    repo_sync "$@"
+    ;;
+  new)
+    resource="${2:-}"
+    shift 2 || true
+    case "$resource" in
+      initiative) new_initiative "$@" ;;
+      task) new_task "$@" ;;
+      iteration) new_iteration "$@" ;;
+      *) fail "usage: ai-sdlc new initiative|task|iteration ..." ;;
+    esac
+    ;;
+  worktree)
+    [ "${2:-}" = new ] || fail "usage: ai-sdlc worktree new ..."
+    shift 2
+    worktree_new "$@"
+    ;;
+  validate)
+    shift
+    validate_repo "$@"
+    ;;
+  check) check_framework ;;
+  *) usage; [ -z "${1:-}" ] || exit 1 ;;
+esac

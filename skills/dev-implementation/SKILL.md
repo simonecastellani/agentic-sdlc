@@ -1,55 +1,62 @@
 ---
 name: dev-implementation
 description: Dev-owned implementation skill. Use to implement an approved repo-local execution plan in the current isolated Git worktree, update tests, run local validation, and prepare a commit-ready summary. Do not use for PRD, ADR, or release ownership.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: dev
-  phase: implementation
+  allowed_roles: dev
+  phase: build
 ---
 
 # Dev implementation
 
-## Owner role
+## Purpose
 
-Dev.
+Implement a small approved repository change, update tests, and record reproducible developer evidence.
 
-## Required gates
+## Ownership
 
-Before editing:
+`dev` owns implementation mechanics and developer test results in the current worktree.
 
-- Confirm current directory is an approved worktree or sandbox.
-- Confirm branch is not protected.
-- Read `AGENTS.md`.
-- Read the approved plan/spec.
-- Run `git status`.
+## Invocation
+
+Use for small mechanical changes or after domain behavior and tests are established. Prefer `dev-domain-tdd-cycle` for non-trivial behavior changes.
+
+## Required inputs
+
+- Approved plan or specification.
+- Repository `AGENTS.md`.
+- Current branch and worktree.
+- Relevant tests and quality-gate commands.
+
+## Preconditions
+
+Confirm an approved worktree or sandbox, a non-protected branch, repository guidance, the approved contract, and `git status`. Stop before editing if any safety gate fails.
 
 ## Procedure
 
-1. Implement the smallest coherent change.
-2. Keep changes scoped to the approved task.
-3. Update or add tests where appropriate.
-4. Run local quality gate or relevant test commands.
-5. Summarize changed files, commands run, results, and residual risks.
-6. Commit locally only with explicit approval.
+1. Implement the smallest coherent scoped change.
+2. Add or update appropriate tests.
+3. Run relevant tests and local quality gates.
+4. Record changed files, commands, results, and residual risks.
+5. Commit locally only with explicit approval.
 
-## Output
+## Outputs
 
-Write or update:
-
-- Source/test/doc changes in the current worktree.
+- Scoped source, test, and documentation changes in the current worktree.
 - `tasks/<task>/changes.md`
-- `tasks/<task>/test-results.md`
+- `tasks/<task>/dev-test-results.md`
+
+## Completion criteria
+
+The approved change is implemented, relevant validation has run, and failures, risks, and remaining gaps are recorded.
 
 ## Boundaries
 
-- Do not deploy.
-- Do not merge.
-- Do not read secrets.
-- Do not edit files outside the worktree.
+- Do not deploy, merge, read secrets, or edit outside the worktree.
 - Do not create architecture decisions; propose an ADR need instead.
 
-## DDD/TDD note
+## Handoffs
 
-For non-trivial behavior changes, prefer `dev-domain-tdd-cycle` instead of this generic implementation skill. Use this skill for small mechanical changes or after the DDD/TDD cycle has already established tests and domain alignment.
-
+Provide changes and developer evidence to `qa`; escalate architecture conflicts to `architect`.

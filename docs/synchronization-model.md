@@ -24,7 +24,7 @@ Keep high-level product artifacts versioned while GitLab remains the operational
 Each initiative has:
 
 ```text
-control/workitems/initiatives/<initiative-id>/sync-map.yaml
+control/initiatives/<initiative-id>/sync-map.yaml
 ```
 
 The sync map stores stable local IDs and external GitLab links:
@@ -44,15 +44,4 @@ The sync map stores stable local IDs and external GitLab links:
 4. PRD/ADR/spec changes are made in control plane and linked from GitLab.
 5. Conflicts are resolved manually.
 
-## Suggested lifecycle
-
-```text
-1. Create initiative in control plane.
-2. TPM creates intent, idea one-pager, PRD.
-3. TPM creates workitem-breakdown and sync-map draft.
-4. Human approves GitLab create/update actions.
-5. Architect creates impact assessment, ADRs, technical specs.
-6. Repo issues/MRs link back to control-plane artifacts.
-7. Release-manager updates DORA and MR packaging.
-8. Knowledge updates maps/docs after completion.
-```
+Synchronization is cross-cutting across all five phases rather than a separate lifecycle. The canonical [workflow](workflow.md) defines when evidence and human decisions are required.

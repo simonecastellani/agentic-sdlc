@@ -1,46 +1,60 @@
 ---
 name: release-mr-preparation
 description: Release-manager-owned MR packaging skill. Use before opening or updating a GitLab MR to prepare the description, reviewer checklist, rollout notes, rollback notes, test evidence, and residual risks. Do not use for implementation.
-license: MIT
+license: Apache-2.0
 compatibility: opencode,copilot,codex
 metadata:
   owner_role: release-manager
-  phase: release
+  allowed_roles: release-manager
+  phase: deliver-learn
 ---
 
 # Release MR preparation
 
-## Owner role
+## Purpose
 
-Release-manager.
+Package a validated change for GitLab MR review with truthful evidence, rollout, rollback, risk, and approval context.
 
-Dev may create a draft MR only after this artifact exists or with explicit human approval.
+## Ownership
+
+`release-manager` owns MR packaging; implementation and validation remain with their respective roles.
+
+## Invocation
+
+Use before opening or updating an MR. A draft MR may precede this artifact only with explicit human approval.
 
 ## Required inputs
 
-- Current branch and target branch.
+- Current and target branches.
 - Related GitLab issue.
 - Diff summary.
-- Test results.
-- Risk/security/platform review notes, if available.
+- Developer and QA test evidence.
+- Security, platform, and review artifacts when applicable.
+
+## Preconditions
+
+The task and diff are identifiable. Missing or failed validation must remain visible and cannot be treated as passed.
 
 ## Procedure
 
-1. Inspect current branch and diff.
-2. Read task artifacts.
-3. Prepare MR description using team template.
-4. Include test evidence, rollback notes, rollout notes, and residual risks.
-5. Identify missing approvals or validation evidence.
+1. Inspect branch state and diff.
+2. Read task and validation artifacts.
+3. Prepare the MR description using the team template.
+4. Include test evidence, rollout, rollback, and residual risks.
+5. Identify missing approvals and evidence.
 
-## Output
+## Outputs
 
-Write or update:
+- `tasks/<task>/mr-description.md`
 
-- `tasks/<task>/outputs/merge-request-description.md`
-- `tasks/<task>/review.md`
+## Completion criteria
+
+The MR package links scope and evidence, exposes failures and residual risk, and identifies every missing approval.
 
 ## Boundaries
 
-- Do not merge.
-- Do not deploy.
-- Do not hide failed validation.
+- Do not implement, merge, deploy, or hide failed validation.
+
+## Handoffs
+
+Provide the package to human reviewers and GitLab MR creation/update with explicit authorization where required.

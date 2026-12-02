@@ -12,8 +12,8 @@ Use a product-level `control/` repository as the control plane:
 - Knowledge base
 - High-level work item management
 - PRDs, ADRs, architecture documentation, diagrams, and cross-project maps
-- Agent skills and role policies
-- Repository orchestration scripts
+- Agent skills and explicit role permissions
+- Repository orchestration CLI
 - Work item synchronization maps
 
 Implementation happens in isolated Git worktrees under `worktrees/`. GitLab remains the operational system of record for epics, issues, tasks, MRs, CI status, and merge state.
@@ -23,13 +23,7 @@ Implementation happens in isolated Git worktrees under `worktrees/`. GitLab rema
 ```bash
 git clone https://github.com/simonecastellani/agentic-sdlc.git
 cd agentic-sdlc
-./install.sh my-product ~/workspaces
-```
-
-Or install from a specific version:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/simonecastellani/agentic-sdlc/main/install.sh | bash -s -- my-product ~/workspaces
+./bin/ai-sdlc workspace init my-product ~/workspaces
 ```
 
 ## Workspace structure
@@ -40,27 +34,23 @@ curl -fsSL https://raw.githubusercontent.com/simonecastellani/agentic-sdlc/main/
   repos/         # canonical local clones
   worktrees/     # isolated implementation worktrees
   tasks/         # local execution evidence and logs
-  logs/
   metrics/
-  sandboxes/
-  tmp/
 ```
 
 ## Source structure
 
 ```text
 agentic-sdlc/
-  scripts/                   # orchestration shell scripts
+  bin/                       # ai-sdlc command
   skills/                    # role-owned skill definitions
   agents/                    # OpenCode agent role definitions
   config/                    # workflow, tools, repositories config
-  docs/                      # operating model documentation
+  docs/                      # framework documentation
   templates/                 # initiative, task, iteration, repo templates
-  policies/                  # agent policy
-  prompts/                   # reusable role prompts
   AGENTS.md                  # control plane agent guidance
-  install.sh                 # workspace bootstrap script
 ```
+
+Prompt and policy top-level directories are not part of the simplified source layout; role instructions and permissions live with agent and skill definitions.
 
 ## Role-owned skills
 
@@ -106,46 +96,38 @@ Skills are shared across OpenCode, Copilot, and Codex-style workflows.
 ## First workflow
 
 ```bash
-./install.sh my-product ~/workspaces
+./bin/ai-sdlc workspace init my-product ~/workspaces
+cd ~/workspaces/my-product
 
-~/workspaces/my-product/control/bin/ai-initiative-new payment-timeout-improvement
+control/bin/ai-sdlc new initiative payment-timeout-improvement
 
-cd ~/workspaces/my-product/repos
+cd repos
 git clone <gitlab-repo-url>
+cd ..
 
-~/workspaces/my-product/control/bin/ai-repo-template-sync \
-  ~/workspaces/my-product/repos/<repo-name>
+control/bin/ai-sdlc repo sync repos/<repo-name>
 
-~/workspaces/my-product/control/bin/ai-task-new GL-1234 change-timeout
+control/bin/ai-sdlc new task GL-1234 change-timeout
 
-~/workspaces/my-product/control/bin/ai-worktree-new \
-  ~/workspaces/my-product/repos/<repo-name> \
+control/bin/ai-sdlc worktree new \
+  repos/<repo-name> \
   ai/GL-1234/change-timeout
 ```
 
-## DDD/TDD agent loop
+## Workflow
 
-The implementation loop coordinates dev, QA, security, reviewer, and adversarial reviewer:
+Work moves through five phases:
 
 ```text
-@qa -> @dev -> @qa -> @security -> @reviewer -> @adversarial-reviewer -> human decision
+Frame -> Design & Plan -> Build -> Verify & Decide -> Deliver & Learn
 ```
 
-Create an iteration folder:
-
-```bash
-control/bin/ai-iteration-new ~/workspaces/<product>/tasks/<task-id> first-slice
-```
-
-Key principle: agents do not self-certify. Dev implements, QA validates, security reviews abuse cases, reviewer checks constructively, adversarial reviewer tries to break the reasoning, and the human decides.
-
-See `docs/ddd-tdd-agent-loop.md` for details.
+Knowledge and synchronization are cross-cutting activities throughout. Verification remains role-separated: Dev does not self-certify; QA, Security, constructive review, and adversarial review provide independent evidence; a human makes the iteration and release decision. See the canonical [workflow](docs/workflow.md).
 
 ## Documentation
 
 - [Control plane](docs/control-plane.md)
-- [Operating model](docs/operating-model.md)
-- [DDD/TDD agent loop](docs/ddd-tdd-agent-loop.md)
+- [Workflow](docs/workflow.md)
 - [Synchronization model](docs/synchronization-model.md)
 - [Cross-project map](docs/cross-project-map.md)
 

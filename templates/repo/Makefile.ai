@@ -1,15 +1,4 @@
-.PHONY: ai-preflight ai-quality ai-task-summary
-
-ai-preflight:
-	@echo "Run workspace ai-preflight from control/bin if available"
-	@command -v ai-preflight >/dev/null 2>&1 && ai-preflight . || true
+.PHONY: ai-quality
 
 ai-quality:
-	@$(MAKE) format || true
-	@$(MAKE) lint || true
-	@$(MAKE) test
-	@$(MAKE) security-check || true
-
-ai-task-summary:
-	@git status --short
-	@git diff --stat
+	ai-sdlc validate .

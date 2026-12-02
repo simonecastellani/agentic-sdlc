@@ -1,13 +1,33 @@
 ---
-description: Run TPM discovery for an initiative before PRD or GitLab issues exist.
+description: Interview stakeholders to establish initiative intent and open questions.
+agent: tpm
+skill: product-initiative-interview
+intent: frame-initiative
+write_mode: scoped-write
 ---
 
-Act as the TPM role.
+## Inputs
 
-Use the product-owned skills in `.agents/skills`:
+- Initiative idea, stakeholder context, constraints, and available evidence.
 
-1. `product-initiative-interview`
-2. `product-idea-refinement`, if the idea needs exploration
-3. `product-prd-authoring`, only after intent is confirmed
+## Requested outcome
 
-Do not make architecture decisions. Do not implement code. Produce control-plane artifacts under `control/workitems/initiatives/<initiative-id>/` when a control path is available; otherwise produce markdown output that can be saved there.
+- Establish the problem, desired outcome, scope boundary, success signals, and unresolved questions.
+
+## Constraints
+
+- Act only as `tpm` using `product-initiative-interview`.
+- Do not make architecture decisions, create implementation detail, or modify source code.
+
+## Required output
+
+- Evidence-backed intent and a clearly separated open-question list.
+
+## Artifact destination
+
+- `control/initiatives/<initiative-id>/intent.md`
+- `control/initiatives/<initiative-id>/open-questions.md`
+
+## Validation
+
+- Confirm the outcome, boundaries, evidence, assumptions, and unanswered questions are explicit.
